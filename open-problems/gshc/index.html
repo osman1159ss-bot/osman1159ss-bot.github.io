@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consecutive generalized superior highly composite numbers, with partial results on OEIS A403632 and A403522</title>
+<meta name="description" content="When is the quotient of consecutive generalized superior highly composite numbers prime (OEIS A403710, A403711, A403712)? Partial results on the conjecture in A403632 and on the Pyranim conjecture in A403522.">
+<meta name="author" content="Othman Alghamdi">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1b2a49; --muted:#5a6478; --line:#d9dde5; --accent:#b8770a; --bg:#fdfcf9; }
+  html { background: var(--bg); }
+  body { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; color: var(--ink);
+         font: 17px/1.65 Georgia, "Times New Roman", serif; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .4rem; }
+  h2 { font-size: 1.25rem; margin: 2.4rem 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+  .byline { color: var(--muted); margin: 0 0 1.6rem; }
+  .thm, .prop { border-left: 3px solid var(--ink); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
+  .thm b, .prop b { font-variant: small-caps; letter-spacing: .02em; }
+  .proof { margin: .6rem 0 1rem; }
+  .proof::before { content: "Proof. "; font-style: italic; }
+  .qed { float: right; }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .95rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  code { font-size: .9em; background: #f0eee8; padding: .05em .3em; border-radius: 3px; }
+  a { color: #1d4f91; }
+  .small { color: var(--muted); font-size: .92rem; }
+  .note { border-left: 3px solid #b8860b; background: #fbf6e9; padding: .4rem 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>Consecutive generalized superior highly composite numbers, with partial results on OEIS A403632 and A403522</h1>
+<p class="byline">Othman Alghamdi &middot; December 2026 &middot; DOI: <a href="https://doi.org/10.5281/zenodo.25582938">10.5281/zenodo.25582938</a></p>
+
+<p><b>Abstract.</b> Three OEIS entries added in December 2026 (A403710, A403711, A403712) list Ramanujan's
+generalized superior highly composite numbers for $\sigma_{-s}$ with $s = 2, 3, 4$, and each states as an empirical
+observation that the quotient of two consecutive terms is always prime. We show, for every integer $s \ge 1$, that
+this observation is <i>equivalent</i> to the statement that no two primes share a critical exponent; that, unconditionally,
+at most two primes can share one (by the six exponentials theorem), so every quotient is a prime or a quotient of two
+primes; and that the four exponentials conjecture implies the observation for all $n$. We also verify it unconditionally
+for the first 78,754 or more terms of each sequence (the entries checked 350). For $s = 1$ (colossally abundant numbers)
+these are the classical arguments of Alaoglu and Erdős; the contribution here is their extension to all $s$ and the
+characterization of the observation.
+We then prove three partial results towards the conjecture in A403632 (that $\psi(k) = \varphi(\sigma(k))$ holds only for
+the squares of squarefree numbers whose prime factors $p$ have $p^2+p+1$ prime): the conjecture holds when $k$ is a prime
+power, it reduces to a statement about the largest prime factor alone, and a small-prime restriction. We
+found no counterexample with $k \le 10^{18}$. Finally, for the Pyranim conjecture in A403522 we show by computation that the
+natural strengthening a mirror-strategy proof would need is false from 13 tiers on.</p>
+
+<div class="note"><p class="small"><b>What is and is not proved.</b> None of the three OEIS conjectures is settled unconditionally here.
+The statement in A403710&ndash;A403712 is proved conditionally on the four exponentials conjecture (Theorem 2). In December 2026 OpenAI
+announced a proof of Schanuel's conjecture, which implies the four exponentials conjecture; that claim had not been independently
+verified when this note was written. If it is confirmed, Theorem 2 becomes unconditional. Sections 2 and 3 contain partial results only.
+A search on 23 December 2026 (GitHub repositories, READMEs, issues and pull requests; Zenodo; the web) found no earlier claim for any
+of these five OEIS entries.</p></div>
+
+<h2>1. Generalized superior highly composite numbers</h2>
+
+<p>Fix an integer $s \ge 1$ and write $\sigma_{-s}(k) = \sum_{d \mid k} d^{-s}$. Following Ramanujan, an integer $N > 1$ is a
+<i>generalized superior highly composite number</i> (GSHC number) if there is $e > 0$ with
+$$\frac{\sigma_{-s}(N)}{N^{e}} \;\ge\; \frac{\sigma_{-s}(m)}{m^{e}} \qquad \text{for all } m \ge 1.$$
+For $s = 1$ these are the colossally abundant numbers (A004490); for $s = 2, 3, 4$ they are A403710, A403711 and A403712.
+Each of the last three entries says: <i>Empirical: $a(n)/a(n-1)$ is prime for $n > 1$ (checked for $n \le 350$)</i>.</p>
+
+<p><b>Critical exponents.</b> For a prime $p$ and $a \ge 1$ put
+$$\rho(p,a) = \frac{\sigma_{-s}(p^{a})}{\sigma_{-s}(p^{a-1})} = \frac{1 - p^{-s(a+1)}}{1 - p^{-sa}}, \qquad
+\varepsilon(p,a) = \frac{\log \rho(p,a)}{\log p}.$$</p>
+
+<div class="prop"><b>Lemma 1.</b> $\rho(p,a) > 1$, and $\varepsilon(p,a)$ is strictly decreasing in $a$. Moreover $\varepsilon(p,1)$ is strictly
+decreasing in $p$, and $\varepsilon(p,a) \le \varepsilon(p,1) \to 0$. Hence for every $\delta > 0$ only finitely many pairs $(p,a)$ have
+$\varepsilon(p,a) \ge \delta$.</div>
+<div class="proof">With $x = p^{-s} \in (0,1)$, $\rho(p,a) = (1-x^{a+1})/(1-x^a) > 1$, and $\rho(p,a+1) < \rho(p,a)$ is equivalent to
+$(1-x^{a+2})(1-x^{a}) < (1-x^{a+1})^2$, i.e. to $x^{a}(1-x)^2 > 0$. Next, $\varepsilon(p,1) = \log(1+p^{-s})/\log p$ is a product of two
+positive decreasing functions of $p$, and it tends to $0$. <span class="qed">&#9632;</span></div>
+
+<div class="prop"><b>Lemma 2 (the maximizers).</b> Fix $e > 0$, and for each prime $p$ let $A_p = \#\{a \ge 1 : \varepsilon(p,a) > e\}$ and
+$B_p = \#\{a \ge 1 : \varepsilon(p,a) \ge e\}$. Then $B_p - A_p \in \{0,1\}$, $A_p = B_p = 0$ for all but finitely many $p$, and
+$\sigma_{-s}(m)/m^e$ attains its maximum exactly at the integers $m$ with $A_p \le v_p(m) \le B_p$ for every $p$.</div>
+<div class="proof">The function $G(m) = \sigma_{-s}(m)/m^{e}$ is multiplicative, $G(m) = \prod_p g_p(v_p(m))$ with
+$g_p(a) = \sigma_{-s}(p^a)/p^{ae}$. Since $g_p(a)/g_p(a-1) = \rho(p,a)/p^{e}$, this ratio is $>1$, $=1$ or $<1$ according as
+$\varepsilon(p,a)$ is $>e$, $=e$ or $<e$. By Lemma 1, $g_p$ increases strictly up to $A_p$, is constant on $[A_p, B_p]$, and decreases
+strictly afterwards; $B_p - A_p \le 1$ because $\varepsilon(p,\cdot)$ is strictly decreasing. By Lemma 1, $A_p = B_p = 0$ once
+$\varepsilon(p,1) < e$. Maximizing each factor separately gives the claim. <span class="qed">&#9632;</span></div>
+
+<p>Let $e_1 > e_2 > \cdots$ be the distinct values of $\varepsilon(p,a)$ (a sequence tending to $0$ by Lemma 1), let
+$T_j = \{p : \varepsilon(p,a) = e_j \text{ for some } a\}$ (for each $p \in T_j$ there is exactly one such $a$), let $P_j = \prod_{p \in T_j} p$,
+and let $N_0 = 1$, $N_j = N_{j-1} P_j$. By Lemma 2 the set of maximizers is $\{N_j\}$ for $e_{j+1} < e < e_j$ (and $\{1\}$ for $e > e_1$),
+and it is $\{N_{j-1}\, d : d \mid P_j\}$ for $e = e_j$. So the GSHC numbers are exactly the numbers $N_{j-1} d$ with $j \ge 1$, $d \mid P_j$,
+excluding $1$.</p>
+
+<div class="thm"><b>Theorem 1 (unconditional).</b> Let $s \ge 1$ be an integer, and let $a(1) < a(2) < \cdots$ be the GSHC numbers for $\sigma_{-s}$.
+<ol>
+<li>If $|T_j| = 1$ for every $j$, then $a(j) = N_j$ and $a(j)/a(j-1)$ is the prime in $T_j$ for every $j \ge 2$.</li>
+<li>If $|T_j| \ge 2$ for some $j$, and $p < q$ are the two smallest primes in $T_j$, then $N_{j-1}p$ and $N_{j-1}q$ are consecutive terms,
+so some quotient of consecutive terms equals $q/p$, which is not an integer.</li>
+<li>$|T_j| \le 2$ for every $j$.</li>
+</ol>
+Consequently the statement "$a(n)/a(n-1)$ is prime for all $n > 1$" holds if and only if no two primes have a common critical exponent,
+and in any case every quotient of consecutive terms is either a prime or a quotient $q/p$ of two primes.</div>
+<div class="proof">Every GSHC number coming from $e > e_j$ divides $N_{j-1}$, and every one coming from $e < e_j$ is a multiple of $N_j$.
+Hence the terms in the interval $[N_{j-1}, N_j]$ are exactly the numbers $N_{j-1}d$ with $d \mid P_j$ (minus $1$ when $j = 1$). If $|T_j| = 1$
+these are just $N_{j-1}$ and $N_j$, which proves 1. If $p < q$ are the two smallest primes of $T_j$, the divisors of $P_j$ in increasing order
+begin $1, p, q$, because every divisor other than $1$ and $p$ is at least $q$; this proves 2. For 3, we first show that every critical value
+$e = \varepsilon(p,a)$ is irrational. If $e = u/v$ with $u, v$ positive integers, then $\rho(p,a)^v = p^u$. Write
+$\rho(p,a) = X/(p^{s}Y)$ with $X = p^{s(a+1)} - 1$ and $Y = p^{sa} - 1$; then $X^v = p^{u+sv}Y^v$, which is impossible because $p \nmid X$.
+Now suppose three distinct primes $p, q, r$ lie in $T_j$, with $e = e_j$. The numbers $p, q, r, p^{e}, q^{e}, r^{e}$ are all rational
+($p^e = \rho(p,a)$ and so on). But $1, e$ are linearly independent over $\mathbb{Q}$, and $\log p, \log q, \log r$ are linearly independent over
+$\mathbb{Q}$ by unique factorization, so the six exponentials theorem (Lang 1966; Ramachandra 1968) says that at least one of the six numbers
+$e^{x y}$ with $x \in \{1, e\}$ and $y \in \{\log p, \log q, \log r\}$ is transcendental. This contradiction proves 3. <span class="qed">&#9632;</span></div>
+
+<div class="thm"><b>Theorem 2 (conditional).</b> Assume the four exponentials conjecture: if $x_1, x_2$ are linearly independent over $\mathbb{Q}$ and
+$y_1, y_2$ are linearly independent over $\mathbb{Q}$, then at least one of $e^{x_i y_j}$ ($i, j \in \{1,2\}$) is transcendental. Then for every
+integer $s \ge 1$ the quotient of two consecutive GSHC numbers for $\sigma_{-s}$ is prime. In particular the empirical statements in
+A403710, A403711 and A403712 hold for all $n$.</div>
+<div class="proof">If two distinct primes $p, q$ lie in some $T_j$, apply the four exponentials conjecture with $x = (1, e_j)$ and
+$y = (\log p, \log q)$: the numbers $p, q, p^{e_j}, q^{e_j}$ are rational, a contradiction. So $|T_j| = 1$ for every $j$, and Theorem 1.1
+applies. <span class="qed">&#9632;</span></div>
+
+<p class="small">For $s = 1$, Theorems 1 and 2 are the observations of Alaoglu and Erdős (1944) on colossally abundant numbers. We treat only integer $s$.</p>
+
+<div class="thm"><b>Theorem 3 (computation).</b> For $s = 1, 2, 3, 4$ no two of the critical values $\varepsilon(p,a) > \varepsilon(1000003, 1)$
+coincide. These are all critical values above that threshold (78,811, 78,772, 78,763 and 78,754 of them respectively), so the quotient
+$a(n)/a(n-1)$ is prime for all $n \le 78{,}811$, $78{,}772$, $78{,}763$, $78{,}754$ respectively, unconditionally.</div>
+<p>The list is complete because $\varepsilon(p,1)$ is decreasing in $p$ and $\varepsilon(p,a)$ is decreasing in $a$ (Lemma 1), so it suffices to
+take primes $p \le 10^6$ and to stop at the first $a$ below the threshold. The values were computed with 80 significant digits; the smallest
+relative gap between consecutive values was $9.3 \times 10^{-8}$ ($s = 1$), $1.9 \times 10^{-7}$ ($s = 2$), $9.9 \times 10^{-7}$ ($s = 3$) and
+$1.0 \times 10^{-7}$ ($s = 4$), far above the rounding error. The cumulative products reproduce all the terms given in A004490, A403710,
+A403711 and A403712. Scripts: <code>gshc/verify/gshc.gp</code>, <code>gshc/verify/gap.gp</code>, output <code>gshc/verify/gap.out</code>.</p>
+
+<h2>2. OEIS A403632: when is $\psi(k) = \varphi(\sigma(k))$?</h2>
+
+<p>Here $\psi$ is Dedekind's function, $\psi(p^a) = p^{a-1}(p+1)$. The entry proves that every solution is a square, $k = m^2$, and that $k = m^2$
+is a solution whenever $m$ is squarefree and every prime $p \mid m$ has $p^2+p+1$ prime (A053182). It conjectures the converse.
+Write $N = \sigma(m^2)$, and for $p^a \parallel m$ put $S_p = \sigma(p^{2a})$ and $D_p = \sigma(p^{2a-2})$ ($D_p = 1$ if $a = 1$). Then
+$\psi(p^{2a}) = p^{2a-1}(p+1) = S_p - D_p$ and $S_p = p^2 D_p + p + 1$, so the equation reads
+$$\varphi(N) = \prod_{p^a \parallel m} p^{2a-1}(p+1).$$</p>
+
+<div class="thm"><b>Theorem 4 (prime powers).</b> If $m = p^a$ with $a \ge 1$ and $\psi(m^2) = \varphi(\sigma(m^2))$, then $a = 1$ and $p^2+p+1$ is prime.</div>
+<div class="proof">Write $S = S_p$, $D = D_p$, so $\varphi(S) = S - D$.
+(i) <i>Every prime $q \mid S$ exceeds $p^2$</i>: the $S/q$ multiples of $q$ in $[1, S]$ are not coprime to $S$, so $D = S - \varphi(S) \ge S/q$ and
+$q \ge S/D = p^2 + (p+1)/D > p^2$.
+(ii) <i>$S$ is squarefree</i>: if $q^2 \mid S$ then $q \mid \varphi(S) = p^{2a-1}(p+1)$; as $S \equiv 1 \pmod p$, $q \ne p$, so $q \mid p+1$ and
+$q \le p+1 \le p^2$, contradicting (i).
+(iii) So $S = q_1 \cdots q_r$ and $\prod (q_i - 1) = p^{2a-1}(p+1)$. Write $q_i - 1 = p^{x_i} y_i$ with $p \nmid y_i$; then $\prod y_i = p+1$ and
+$\sum x_i = 2a-1$. As $q_i - 1 \ge p^2 > p + 1 \ge y_i$, every $x_i \ge 1$. If $x_i = 1$ then $y_i \ge p$ and $y_i \mid p+1$, so $y_i = p+1$;
+hence at most one index has $x_i = 1$.
+(iv) Modulo $p^2$ we have $S \equiv 1 + p$ and $\prod q_i \equiv 1 + p \sum_{x_i = 1} y_i$. So there is exactly one index $i_0$ with $x_{i_0} = 1$,
+$q_{i_0} = p^2 + p + 1$, and every other $q_j = p^{x_j} + 1$ with $x_j \ge 2$.
+(v) If $p$ is odd, $p^{x_j} + 1$ is even and greater than $2$, so there is no other $j$: $S = p^2 + p + 1$ is prime and $a = 1$.
+(vi) If $p = 2$, then $q_{i_0} = 7$ and the other $q_j = 2^{x_j} + 1$ are Fermat primes with distinct exponents $x_j$, each a power of $2$. Put
+$F = \prod_j (2^{x_j} + 1)$, so $2^{2a+1} - 1 = 7F$ and $3 \mid 2a+1$, say $2a + 1 = 3t$. Then $F = (8^t - 1)/7 = \sum_{i < t} 8^i$ has its binary
+digits $1$ exactly at the multiples of $3$ below $3t$. Expanding the product, $F = \sum_J 2^{\sum_{j \in J} x_j}$, and since the $x_j$ are
+distinct powers of $2$ the subset sums are distinct, so these are exactly the binary digits $1$ of $F$. Each $x_j$ is such a subset sum, hence
+a multiple of $3$, which is impossible for a power of $2$. So there is no $j$, $S = 7$, and $a = 1$. <span class="qed">&#9632;</span></div>
+
+<div class="thm"><b>Theorem 5 (descent).</b> Let $m > 1$ be a solution, let $P$ be its largest prime factor, and suppose $P \parallel m$ and
+$q_0 = P^2 + P + 1$ is prime. Then $m/P$ is a solution.</div>
+<div class="proof">Every prime factor of $\psi(m^2) = \prod_{r^a \parallel m} r^{2a-1}(r+1)$ is at most $P + 1 < q_0$, so $q_0 \nmid \varphi(N)$.
+Since $q_0^{v_{q_0}(N) - 1} \mid \varphi(N)$ and $q_0 = S_P \mid N$, we get $v_{q_0}(N) = 1$. Thus $N = q_0 N'$ with
+$N' = \sigma((m/P)^2)$ coprime to $q_0$, and $\varphi(N) = P(P+1)\varphi(N')$. As $\psi(m^2) = P(P+1)\psi((m/P)^2)$, we get
+$\varphi(N') = \psi((m/P)^2)$. <span class="qed">&#9632;</span></div>
+
+<p><b>Corollary.</b> The conjecture in A403632 is equivalent to: <i>for every solution $m > 1$, the largest prime factor $P$ of $m$ satisfies
+$P \parallel m$ and $P^2 + P + 1$ is prime.</i> (Apply Theorem 5 repeatedly.) Theorem 4 is this statement when $m$ has one prime factor.</p>
+
+<div class="thm"><b>Theorem 6 (small primes).</b> (a) If $m$ is a solution and $3 \mid \sigma(m^2)$, then $4 \mid m$. (b) A squarefree solution has every
+prime factor equal to $3$ or $\equiv 2 \pmod 3$.</div>
+<div class="proof">(a) If $3 \mid N$ then $\varphi(N)/N \le 2/3$. The equation says $\varphi(N)/N = \prod_{p \mid m} (1 - D_p/S_p)$, and
+$D_p/S_p < 1/p^2$. If $4 \nmid m$, the factor at $p = 2$ is $1$ or $6/7$, so the product exceeds
+$\tfrac67 \prod_{p \ge 3}(1 - p^{-2}) = \tfrac67 \cdot \tfrac{8}{\pi^2} = \tfrac{48}{7\pi^2} > \tfrac23$ (as $144 > 14\pi^2$), a contradiction.
+(b) If $m$ is squarefree then $4 \nmid m$, so $3 \nmid N$ by (a); but $p \equiv 1 \pmod 3$ gives $3 \mid p^2 + p + 1 = S_p$. <span class="qed">&#9632;</span></div>
+
+<p><b>Computation.</b> An exact search with 128-bit integer arithmetic over all $m \le 10^9$ (that is, $k \le 10^{18}$) found 7,331,787
+solutions, all in the conjectured family; the count for $k \le 10^{14}$ is 125,895, as in the entry. Program
+<code>gshc/verify/psisearch_exact.c</code> (log <code>pe_1e9.log</code>).</p>
+
+<h2>3. OEIS A403522: Pyranim on a full pyramid</h2>
+
+<p>In Pyranim (Curran, Gray, Locke and Low, <i>Pyramid Nim</i>, Integers 22 (2022) #G2) a position on $n$ tiers is a set $X$ of intervals
+$[i,j]$, $0 \le i \le j < n$, closed under taking sub-intervals. A move picks $[i,j] \in X$ with at most one of its upper neighbours
+$[i-1,j]$, $[i,j+1]$ in $X$, and removes every $[u,v] \in X$ with $u \le i \le j \le v$. The last player to move wins. A403522 gives the
+Sprague&ndash;Grundy value $a(n)$ of the full pyramid and conjectures $a(2n+1) = 1$.</p>
+
+<p>We recomputed $a(1), \ldots, a(18) = 1, 2, 1, 4, 1, 6, 1, 8, 1, 10, 1, 12, 1, 13, 1, 16, 1, 10$ with an independent program, in agreement
+with the entry, and checked Conjecture 2 of Curran et al. (which implies $a(2n+1) = 1$ by their Theorem 6) for all odd $n \le 17$.</p>
+
+<p>For odd $n$ let $\tau([i,j]) = [n-1-j, n-1-i]$ be the reflection, call $[c-t, c+t]$ with $c = (n-1)/2$ a central interval, and call
+$[i,j] \in X$ a source if neither upper neighbour lies in $X$. A mirror-strategy proof of $a(2n+1) = 1$ would go through the following
+statement:</p>
+<p style="margin-left:1.5rem"><b>(S)</b> <i>For odd $n$ and every $\tau$-symmetric position $X$, the value of $X$ is $1$ if $X$ contains a central interval and
+the largest one is a source, and $0$ otherwise.</i></p>
+
+<div class="prop"><b>Proposition 7.</b> (S) holds for every $n \le 11$ and fails for $n = 13$, $15$ and $17$ (12, 66 and 493 of the 3432, 12870 and
+48620 symmetric positions, respectively). The smallest example has $n = 13$ and is given by $r_i = \max\{j : [i,j] \in X\}$,
+$$r = (1, 4, 4, 4, 7, 8, 8, 8, 11, 11, 11, 12, 12).$$
+Its largest central interval is $[5,7]$, which has both upper neighbours $[4,7]$ and $[5,8]$ in $X$, so (S) predicts $0$; the value is $1$.</div>
+<p>The value $1$ was obtained by three independent programs, one of them a line-by-line translation of the Mathematica program in the OEIS entry
+(<code>gshc/verify/mma_translit.py</code>). So a proof of $a(2n+1) = 1$ must use properties of the positions that arise from the full pyramid,
+not symmetry alone. We do not know of a place where (S) was stated as a conjecture; it is included as a warning for anyone trying the mirror
+strategy. Files: <code>pyranim.cpp</code>, <code>symcheck.cpp</code>, <code>symcheck_out.txt</code>, <code>mismatches_n13.txt</code>,
+<code>curran.cpp</code>.</p>
+
+<h2>4. Novelty check</h2>
+<p>On 23 December 2026 we searched GitHub (repository names, descriptions and READMEs; issues and pull requests), Zenodo and the web for
+A403710, A403711, A403712, A403632 and A403522, and for "Pyranim" and "generalized superior highly composite". We found no earlier claim of
+any of the results above. The OEIS entries themselves (data export of 23 December 2026) state the observations as empirical or conjectural.</p>
+
+<h2>References</h2>
+<ul class="small">
+<li>L. Alaoglu, P. Erdős, On highly composite and similar numbers, <i>Trans. Amer. Math. Soc.</i> 56 (1944) 448&ndash;469.</li>
+<li>S. Ramanujan, Highly composite numbers, annotated by J.-L. Nicolas and G. Robin, <i>Ramanujan J.</i> 1 (1997) 119&ndash;153.</li>
+<li>S. Lang, <i>Introduction to Transcendental Numbers</i>, Addison-Wesley, 1966; K. Ramachandra, Contributions to the theory of transcendental
+numbers I, II, <i>Acta Arith.</i> 14 (1968) (six exponentials theorem).</li>
+<li>M. Waldschmidt, <i>Diophantine Approximation on Linear Algebraic Groups</i>, Springer, 2000 (four exponentials conjecture).</li>
+<li>M. Curran, B. Gray, J. Locke, R. Low, Pyramid Nim, <i>Integers</i> 22 (2022) #G2.</li>
+<li>OEIS Foundation, <i>The On-Line Encyclopedia of Integer Sequences</i>, entries A004490, A053182, A403522, A403632, A403710, A403711, A403712.</li>
+</ul>
+
+<p class="small">Acknowledgement: the searches, computations and drafting were done with the help of Claude, an AI assistant by Anthropic.
+All proofs were checked by hand and numerically.</p>
+</body>
+</html>

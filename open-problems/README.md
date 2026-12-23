@@ -13,3 +13,12 @@
 | 15 open WOWII conjectures | No counterexample on any connected graph with at most 10 vertices. |
 
 Verification scripts are in [`verify/`](verify/).
+
+
+## Second paper (December 2026)
+
+*Consecutive generalized superior highly composite numbers, with partial results on OEIS A403632 and A403522*, Othman Alghamdi, December 2026. Zenodo: [doi:10.5281/zenodo.25582938](https://doi.org/10.5281/zenodo.25582938). Text: [`gshc/index.html`](gshc/index.html), PDF: [`gshc/alghamdi-gshc-2026.pdf`](gshc/alghamdi-gshc-2026.pdf), scripts: [`gshc/verify/`](gshc/verify/).
+
+* For every integer s >= 1, the empirical claim in A403710, A403711 and A403712 (consecutive quotients are prime) is equivalent to the absence of shared critical exponents; it holds unconditionally for the first 78,754+ terms, and for all terms if the four exponentials conjecture holds.
+* A403632: the conjecture holds for prime powers; it reduces to the largest prime factor; no counterexample with k <= 10^18.
+* A403522: the natural symmetric strengthening is false from 13 tiers on.

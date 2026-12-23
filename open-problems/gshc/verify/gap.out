@@ -1,0 +1,4 @@
+s=1: all 78811 critical values above eps(1000003,1) (complete list): minimal relative gap 9.3121689313477993717528040191118230845 E-8 at index 60243 between 1193^2 and 746227^1
+s=2: all 78772 critical values above eps(1000003,1) (complete list): minimal relative gap 1.9203095643253323252081264211762503276 E-7 at index 65524 between 817919^1 and 1069^2
+s=3: all 78763 critical values above eps(1000003,1) (complete list): minimal relative gap 9.9123811313295616161656464132499838715 E-7 at index 34140 between 709^2 and 401287^1
+s=4: all 78754 critical values above eps(1000003,1) (complete list): minimal relative gap 1.0414317078179109485001363983987623605 E-7 at index 38705 between 460721^1 and 739^2
