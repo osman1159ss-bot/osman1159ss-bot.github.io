@@ -34,12 +34,13 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
   code { font-size: .9em; background: #f0eee8; padding: .05em .3em; border-radius: 3px; }
   a { color: #1d4f91; }
   .small { color: var(--muted); font-size: .92rem; }
+  .prior { border-left: 3px solid #b8860b; background: #fbf6e9; padding: .4rem 1rem; margin: 1rem 0; }
 </style>
 </head>
 <body>
 
 <h1>Proofs of six OEIS conjectures, with notes on two Graffiti conjectures</h1>
-<p class="byline">Othman Alghamdi &middot; December 2026 &middot; DOI: <a href="https://doi.org/10.5281/zenodo.25576058">10.5281/zenodo.25576058</a></p>
+<p class="byline">Othman Alghamdi &middot; December 2026 &middot; Version 2 &middot; DOI: <a href="https://doi.org/10.5281/zenodo.25580934">10.5281/zenodo.25580934</a> (all versions: <a href="https://doi.org/10.5281/zenodo.25576057">10.5281/zenodo.25576057</a>)</p>
 
 <div class="ar">
 <p><b>الملخص.</b> نقدّم براهين كاملة لستة حدسيات كانت مفتوحة في موسوعة المتتاليات الصحيحة (OEIS)،
@@ -51,18 +52,33 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
 ونتيجة بحث حاسوبي شامل لم يجد مثالًا مضادًا لخمس عشرة حدسية مفتوحة على جميع الرسوم المترابطة حتى 10 رؤوس.</p>
 </div>
 
-<p><b>Abstract.</b> We prove six conjectures that are stated as open in five OEIS entries:
+<p><b>Abstract.</b> We give proofs of six conjectures that are stated as conjectures in five OEIS entries:
 A363560, A395839 (two conjectures), A373312, A378575 and A378576. Each one predicts a congruence for the
 coefficients of a power series defined by a functional equation. The common tool is to reduce the equation
 modulo a prime $p$, where $F(x)^p = F(x^p)$, and then to recognise the unique solution of the reduced equation.
 For A378575 and A378576 we prove a general statement: if $A = x + x\,A^{\circ m}$, then every coefficient is
 $\equiv 1 \pmod{m-1}$. The last section gives a short proof of the Graffiti conjecture WOWII&nbsp;137,
 proves WOWII&nbsp;84 except when the minimum degree is 1, and reports an exhaustive search that found no
-counterexample to 15 open WOWII conjectures among all connected graphs with at most 10 vertices.</p>
+counterexample to 15 open WOWII conjectures among all connected graphs with at most 10 vertices.
+The proofs were found independently; earlier proofs by others exist for all six OEIS conjectures (see the section on prior work).</p>
 
 <p class="small">Status was checked on 23 December 2026 against the OEIS data repository and the
 <a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> project. In each OEIS entry
 the statement appears as a conjecture, and the entry gives no proof.</p>
+
+<div class="prior">
+<p><b>Prior work (added in version 2).</b> After version 1 was published we found that proofs of all six OEIS
+conjectures had already been posted publicly by others before this paper, in late November and early December 2026.
+This paper does not claim priority for these results; its proofs were found independently and are offered as
+an additional written account.</p>
+<ul class="small">
+<li>A395839: Lean 4 proofs of both conjectures, repository <a href="https://github.com/Ilya-tx/oeis-a395839-lean">Ilya-tx/oeis-a395839-lean</a> (26 November 2026), and proofs submitted to
+<a href="https://github.com/lefttosolve2/open-math-agents">lefttosolve2/open-math-agents</a> (pull request 10097, 27 November 2026).</li>
+<li>A363560, A373312, A378575, A378576: proofs submitted to lefttosolve2/open-math-agents (pull requests 19246, 19277, 15401 and 15241, 28 November 2026), and Lean&nbsp;4 formalisations published by the lean4human project on GitHub (10 December 2026).</li>
+<li>WOWII 137: a proof was submitted to the Written on the Wall II register on 24 November 2026 (see Section 6.1).</li>
+</ul>
+<p class="small">We have not checked whether the general statement of Theorem 4 (for every $m \ge 3$) or the partial result on WOWII 84 appear elsewhere.</p>
+</div>
 
 <h2>0. Notation and two facts used throughout</h2>
 
@@ -254,6 +270,7 @@ This is evidence, not a proof.</p>
 <li>D. Seinsche, On a property of the class of n-colorable graphs, <i>J. Combin. Theory Ser. B</i> 16 (1974) 191–193.</li>
 <li>E. DeLaVina, <i>Written on the Wall II (Conjectures of Graffiti.pc)</i>, University of Houston–Downtown.</li>
 <li>Google DeepMind, <i>formal-conjectures</i>, github.com/google-deepmind/formal-conjectures.</li>
+<li>Prior proofs of the OEIS conjectures: github.com/lefttosolve2/open-math-agents (pull requests 10097, 15241, 15401, 19246, 19277); github.com/Ilya-tx/oeis-a395839-lean.</li>
 <li>B. D. McKay, A. Piperno, Practical graph isomorphism II, <i>J. Symbolic Comput.</i> 60 (2014) 94–112 (nauty).</li>
 </ul>
 
