@@ -22,6 +22,7 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
   .ar { direction: rtl; text-align: right; font-family: "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
         background: #f4f1ea; border-right: 3px solid var(--accent); padding: .9rem 1.1rem; margin: 0 0 1.5rem; }
   .ar p { margin: .35rem 0; }
+  .ar .ltrm, .ar i { font-family: Georgia, "Times New Roman", serif; unicode-bidi: isolate; }
   .thm, .prop { border-left: 3px solid var(--ink); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
   .thm b, .prop b { font-variant: small-caps; letter-spacing: .02em; }
   .proof { margin: .6rem 0 1rem; }
@@ -43,9 +44,9 @@ window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [
 <div class="ar">
 <p><b>الملخص.</b> نقدّم براهين كاملة لستة حدسيات كانت مفتوحة في موسوعة المتتاليات الصحيحة (OEIS)،
 في المتتاليات A363560 وA395839 وA373312 وA378575 وA378576. كلها حدسيات عن تطابقات (قواسم) لمعاملات
-متسلسلات قوى معرّفة بمعادلات دالية. الأداة الأساسية هي اختزال المعادلة الدالية بقياس عدد أولي <span dir="ltr">$p$</span>،
-حيث يصبح الرفع للقوة <span dir="ltr">$p$</span> تعويضًا <span dir="ltr">$F(x)^p = F(x^p)$</span>.
-نبرهن أيضًا تعميمًا: إذا كان <span dir="ltr">$A = x + x\,A^{\circ m}$</span> فإن كل المعاملات تطابق 1 بقياس <span dir="ltr">$m-1$</span>.
+متسلسلات قوى معرّفة بمعادلات دالية. الأداة الأساسية هي اختزال المعادلة الدالية بقياس عدد أولي <i dir="ltr">p</i>،
+حيث يصبح الرفع للقوة <i dir="ltr">p</i> تعويضًا <span dir="ltr" class="ltrm">F(x)<sup>p</sup> = F(x<sup>p</sup>)</span>.
+نبرهن أيضًا تعميمًا: إذا كان <span dir="ltr" class="ltrm">A = x + x·A<sup>∘m</sup></span> فإن كل المعاملات تطابق 1 بقياس <span dir="ltr" class="ltrm">m − 1</span>.
 وفي القسم الأخير نقدّم برهانًا قصيرًا لحدسية Graffiti رقم 137، وبرهانًا جزئيًا للحدسية 84،
 ونتيجة بحث حاسوبي شامل لم يجد مثالًا مضادًا لخمس عشرة حدسية مفتوحة على جميع الرسوم المترابطة حتى 10 رؤوس.</p>
 </div>

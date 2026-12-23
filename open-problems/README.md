@@ -1,6 +1,6 @@
 # Proofs of six OEIS conjectures, with notes on two Graffiti conjectures
 
-**Othman Alghamdi**, December 2026. The full text is in [`index.html`](index.html). On GitHub Pages it is at `/open-problems/`.
+**Othman Alghamdi**, December 2026. The full text is in [`index.html`](index.html), and as a PDF in [`alghamdi-oeis-conjectures-2026.pdf`](alghamdi-oeis-conjectures-2026.pdf). On GitHub Pages it is at `/open-problems/`.
 
 | Problem | Result |
 |---|---|
