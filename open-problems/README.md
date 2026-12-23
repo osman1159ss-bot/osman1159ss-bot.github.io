@@ -1,0 +1,15 @@
+# Proofs of six OEIS conjectures, with notes on two Graffiti conjectures
+
+**Othman Alghamdi**, December 2026. The full text is in [`index.html`](index.html). On GitHub Pages it is at `/open-problems/`.
+
+| Problem | Result |
+|---|---|
+| OEIS A363560 | Proved: $a(n) \equiv 0 \pmod 3$ unless $n \equiv 1 \pmod 7$. Also gives $a(7k+1) \bmod 3$. |
+| OEIS A395839 (two conjectures) | Proved: $a(n)$ is odd iff $n = 2^k-1$, and $a(3n+1) \equiv C_n$, $a(3n) \equiv a(3n+2) \equiv 0 \pmod 3$. |
+| OEIS A373312 | Proved: $a(n)$ is odd iff $n = 2^k-1$. |
+| OEIS A378575, A378576 | Proved: $a(n) \equiv 1 \pmod 4$ and $\pmod 5$. General theorem: if $A = x + x\,A^{\circ m}$ then $a(n) \equiv 1 \pmod{m-1}$. |
+| WOWII Conjecture 137 | Short proof, using the fact that the complement of a connected cograph is disconnected. |
+| WOWII Conjecture 84 | Proved when $\delta \ge 2$. Open only when $\delta = 1$, where the gap is one vertex. |
+| 15 open WOWII conjectures | No counterexample on any connected graph with at most 10 vertices. |
+
+Verification scripts are in [`verify/`](verify/).

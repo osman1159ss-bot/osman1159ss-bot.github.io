@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofs of six OEIS conjectures, with notes on two Graffiti conjectures</title>
+<meta name="description" content="Proofs of open congruence conjectures in OEIS A363560, A395839, A373312, A378575 and A378576, with notes on the Written on the Wall II conjectures 137 and 84.">
+<meta name="author" content="Othman Alghamdi">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --ink:#1b2a49; --muted:#5a6478; --line:#d9dde5; --accent:#b8770a; --bg:#fdfcf9; }
+  html { background: var(--bg); }
+  body { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; color: var(--ink);
+         font: 17px/1.65 Georgia, "Times New Roman", serif; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 .4rem; }
+  h2 { font-size: 1.25rem; margin: 2.4rem 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+  .byline { color: var(--muted); margin: 0 0 1.6rem; }
+  .ar { direction: rtl; text-align: right; font-family: "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
+        background: #f4f1ea; border-right: 3px solid var(--accent); padding: .9rem 1.1rem; margin: 0 0 1.5rem; }
+  .ar p { margin: .35rem 0; }
+  .thm, .prop { border-left: 3px solid var(--ink); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
+  .thm b, .prop b { font-variant: small-caps; letter-spacing: .02em; }
+  .proof { margin: .6rem 0 1rem; }
+  .proof::before { content: "Proof. "; font-style: italic; }
+  .qed { float: right; }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .95rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  code { font-size: .9em; background: #f0eee8; padding: .05em .3em; border-radius: 3px; }
+  a { color: #1d4f91; }
+  .small { color: var(--muted); font-size: .92rem; }
+</style>
+</head>
+<body>
+
+<h1>Proofs of six OEIS conjectures, with notes on two Graffiti conjectures</h1>
+<p class="byline">Othman Alghamdi &middot; December 2026</p>
+
+<div class="ar">
+<p><b>الملخص.</b> نقدّم براهين كاملة لستة حدسيات كانت مفتوحة في موسوعة المتتاليات الصحيحة (OEIS)،
+في المتتاليات A363560 وA395839 وA373312 وA378575 وA378576. كلها حدسيات عن تطابقات (قواسم) لمعاملات
+متسلسلات قوى معرّفة بمعادلات دالية. الأداة الأساسية هي اختزال المعادلة الدالية بقياس عدد أولي <span dir="ltr">$p$</span>،
+حيث يصبح الرفع للقوة <span dir="ltr">$p$</span> تعويضًا <span dir="ltr">$F(x)^p = F(x^p)$</span>.
+نبرهن أيضًا تعميمًا: إذا كان <span dir="ltr">$A = x + x\,A^{\circ m}$</span> فإن كل المعاملات تطابق 1 بقياس <span dir="ltr">$m-1$</span>.
+وفي القسم الأخير نقدّم برهانًا قصيرًا لحدسية Graffiti رقم 137، وبرهانًا جزئيًا للحدسية 84،
+ونتيجة بحث حاسوبي شامل لم يجد مثالًا مضادًا لخمس عشرة حدسية مفتوحة على جميع الرسوم المترابطة حتى 10 رؤوس.</p>
+</div>
+
+<p><b>Abstract.</b> We prove six conjectures that are stated as open in five OEIS entries:
+A363560, A395839 (two conjectures), A373312, A378575 and A378576. Each one predicts a congruence for the
+coefficients of a power series defined by a functional equation. The common tool is to reduce the equation
+modulo a prime $p$, where $F(x)^p = F(x^p)$, and then to recognise the unique solution of the reduced equation.
+For A378575 and A378576 we prove a general statement: if $A = x + x\,A^{\circ m}$, then every coefficient is
+$\equiv 1 \pmod{m-1}$. The last section gives a short proof of the Graffiti conjecture WOWII&nbsp;137,
+proves WOWII&nbsp;84 except when the minimum degree is 1, and reports an exhaustive search that found no
+counterexample to 15 open WOWII conjectures among all connected graphs with at most 10 vertices.</p>
+
+<p class="small">Status was checked on 23 December 2026 against the OEIS data repository and the
+<a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> project. In each OEIS entry
+the statement appears as a conjecture, and the entry gives no proof.</p>
+
+<h2>0. Notation and two facts used throughout</h2>
+
+<p>All power series have integer coefficients unless stated otherwise, and $[x^n]F$ is the coefficient of $x^n$ in $F$.
+For an integer $N \ge 2$ we write $F \equiv G \pmod N$ when all coefficients of $F-G$ are divisible by $N$.
+$F^{\circ m}$ is the $m$-fold composition $F(F(\cdots F(x)))$, with $F^{\circ 0}=x$.</p>
+
+<p><b>Fact 1 (Frobenius).</b> For a prime $p$ and any $F \in \mathbb{F}_p[[x]]$ we have $F(x)^p = F(x^p)$.
+This holds because $(u+v)^p = u^p + v^p$ in characteristic $p$, and $c^p=c$ for $c \in \mathbb{F}_p$.</p>
+
+<p><b>Fact 2 (uniqueness by recursion).</b> Suppose an equation $F = \Phi(F)$ has the property that, for every $n$,
+$[x^n]\Phi(F)$ depends only on $[x^0]F,\dots,[x^{n-1}]F$. Then over any commutative ring there is exactly one
+solution, and its coefficients are computed one by one. In particular, if $F \in \mathbb{Z}[[x]]$ solves it, then
+$F \bmod N$ is the unique solution of the same equation over $\mathbb{Z}/N\mathbb{Z}$.</p>
+
+<h2>1. A363560: $a(n) \equiv 0 \pmod 3$ unless $n \equiv 1 \pmod 7$</h2>
+
+<p><a href="https://oeis.org/A363560">A363560</a> is the expansion of the series $A(x)$, $A(0)=1$, that satisfies
+$$A(x)^3 = 1 + x\bigl(A(x) + A(x)^2 + A(x)^9\bigr). \tag{1.1}$$
+It begins $1, 1, 3, 18, 126, 966, 7863, 66696, 583111, \dots$ The entry states:
+<i>Conjecture: $a(n) \equiv 0 \pmod 3$ for $n > 0$ except when $n \equiv 1 \pmod 7$.</i></p>
+
+<div class="thm"><b>Theorem 1.</b> For every $n \ge 1$ with $n \not\equiv 1 \pmod 7$ we have $3 \mid a(n)$.
+More precisely, $A(x) \equiv 1 + x\,D(x^7) \pmod 3$, where $D(y) \in \mathbb{F}_3[[y]]$ is the unique series with
+$$D(y) = 1 + y\,D(y)\,D(y^3)^2. \tag{1.2}$$
+</div>
+
+<div class="proof">
+<p><i>Step 1: an integral form of the equation.</i> Let $P(t) = t - t^3 + t^4 - t^6 + t^7$. Multiplying out gives the
+polynomial identity
+$$(1+t+t^2)\,P(t) = t + t^2 + t^9 .$$
+(The terms $\pm t^3,\dots,\pm t^8$ cancel in pairs.) By Fact&nbsp;2 the equation $\hat A = 1 + x\,P(\hat A)$ has a unique
+solution $\hat A \in \mathbb{Z}[[x]]$. Multiplying $\hat A - 1 = xP(\hat A)$ by $1 + \hat A + \hat A^2$ gives
+$\hat A^3 - 1 = x(\hat A + \hat A^2 + \hat A^9)$, so $\hat A$ satisfies (1.1).
+Equation (1.1) has only one solution with constant term 1: comparing $[x^n]$ for $n\ge1$, the left side is
+$3a(n)$ plus a polynomial in $a(0),\dots,a(n-1)$, and the right side depends only on $a(0),\dots,a(n-1)$.
+Hence $A = \hat A$, so $A$ has integer coefficients and satisfies
+$$A = 1 + x\,(A - A^3 + A^4 - A^6 + A^7). \tag{1.3}$$</p>
+
+<p><i>Step 2: reduction mod 3.</i> Let $B \in \mathbb{F}_3[[x]]$ be $A$ reduced mod 3. By (1.3) and Fact&nbsp;2,
+$B$ is the unique solution in $\mathbb{F}_3[[x]]$ of $B = 1 + xP(B)$. So it is enough to show that
+$E(x) := 1 + xD(x^7)$ satisfies $E = 1 + xP(E)$ in $\mathbb{F}_3[[x]]$.</p>
+
+<p><i>Step 3: the check.</i> Put $u = xD(x^7)$ and $v = x^3D(x^{21})$. Then $E = 1+u$, and by Fact&nbsp;1,
+$E^3 = E(x^3) = 1+v$. Hence $E^4 = (1+u)(1+v)$, $E^6=(1+v)^2$ and $E^7=(1+u)(1+v)^2$, and
+$$\begin{aligned}
+P(E) &= (1+u) - (1+v) + (1+u)(1+v) - (1+v)^2 + (1+u)(1+v)^2 \\
+     &= 1 + 3u + 3uv + uv^2 \;=\; 1 + uv^2 \quad\text{in } \mathbb{F}_3[[x]].
+\end{aligned}$$
+Therefore
+$$1 + xP(E) = 1 + x + x\cdot xD(x^7)\cdot x^6D(x^{21})^2 = 1 + x\bigl(1 + x^7D(x^7)D(x^{21})^2\bigr) = 1 + xD(x^7) = E,$$
+where the third equality is (1.2) with $y = x^7$. So $E = B$. The series $E-1 = xD(x^7)$ has nonzero coefficients
+only at exponents $n \equiv 1 \pmod 7$, which proves the theorem. <span class="qed">∎</span></p>
+</div>
+
+<p class="small">Remark. By (1.2), $D(y) \equiv 1 + y + y^2 + y^3 + 2y^5 + y^6 + y^9 + \cdots \pmod 3$, so $a(7k+1) \equiv d(k)$.
+For example $a(8) = 583111 \equiv 1$.</p>
+
+<h2>2. A395839: parity and residues mod 3</h2>
+
+<p><a href="https://oeis.org/A395839">A395839</a> has g.f. $A(x) = 10\,C(x)^2 - C(x)$, where $C = 1 + xC^2$ is the
+Catalan g.f. Since $C^2 = (C-1)/x$, we get $a(n) = 10\,C_{n+1} - C_n$: $9, 19, 48, 135, 406, \dots$
+The entry states two conjectures:
+(i) <i>$a(n)$ is odd iff $n = 2^k - 1$</i>, and
+(ii) <i>$a(3n+1) \equiv C_n \pmod 3$, and $a(3n) \equiv a(3n+2) \equiv 0 \pmod 3$.</i></p>
+
+<div class="thm"><b>Theorem 2.</b> Both conjectures hold. In fact $A(x) \equiv C(x) \pmod 2$ and $A(x) \equiv x\,C(x^3) \pmod 3$.</div>
+
+<div class="proof">
+<p>Mod 2: $A = 10C^2 - C \equiv C$. Also $C = 1 + xC^2 \equiv 1 + xC(x^2)$ by Fact&nbsp;1, so $C_0 = 1$,
+$C_{2m} \equiv 0$ for $m \ge 1$, and $C_{2m+1} \equiv C_m$. By induction, $C_n$ is odd iff $n+1$ is a power of 2.
+This is the classical parity of the Catalan numbers, and it proves (i).</p>
+<p>Mod 3: $A \equiv C^2 - C = C(C-1) = C\cdot xC^2 = xC^3 \equiv xC(x^3)$, using $C - 1 = xC^2$ and Fact&nbsp;1.
+So $[x^{3n+1}]A \equiv C_n$, and the coefficients at $x^{3n}$ and $x^{3n+2}$ vanish mod 3. This proves (ii).
+<span class="qed">∎</span></p>
+</div>
+
+<h2>3. A373312: $a(n)$ is odd iff $n = 2^k - 1$</h2>
+
+<p><a href="https://oeis.org/A373312">A373312</a> is the series $A(x) = x + 2x^2 + 9x^3 + 46x^4 + \cdots$ that satisfies
+$$A(x)^2 = A\!\left(\frac{x\,A(x)}{(1-A(x))^2}\right), \qquad a(1) = 1. \tag{3.1}$$
+The entry states: <i>Conjecture: $a(n) \equiv 1 \pmod 2$ iff $n = 2^k - 1$ for $k \ge 1$.</i>
+It also lists the formula $A = x/\prod_{k\ge0}(1-A^{2^k})^2$ without proof. We prove that formula first.</p>
+
+<div class="thm"><b>Theorem 3.</b> For $n \ge 1$, $a(n)$ is odd iff $n+1$ is a power of $2$.</div>
+
+<div class="proof">
+<p><i>Uniqueness.</i> Compare $[x^n]$ in (3.1) for $n \ge 3$. On the left, $[x^n]A^2 = 2a(1)a(n-1) + (\text{terms in } a(2),\dots,a(n-2))$.
+On the right put $U = xA/(1-A)^2 = x(A + 2A^2 + 3A^3+\cdots) = x^2+\cdots$. Then
+$[x^n]A(U) = a(1)\,a(n-1) + (\text{terms in } a(1),\dots,a(n-2))$, because $[x^n]U^j$ for $j \ge 2$ involves only
+$a(1),\dots,a(n-3)$. With $a(1)=1$ this gives $a(n-1) = (\text{a polynomial in } a(1),\dots,a(n-2))$,
+so (3.1) with $a(1)=1$ has exactly one solution.</p>
+
+<p><i>A closed description.</i> Let $\psi(y) = y\prod_{k\ge0}(1-y^{2^k})^2 = y + O(y^2)$, and let $\hat A \in \mathbb{Z}[[x]]$
+be its compositional inverse, so $\psi(\hat A) = x$. Then
+$$\psi(\hat A^2) = \hat A^2\prod_{k\ge1}(1-\hat A^{2^k})^2 = \hat A^2\cdot\frac{\psi(\hat A)}{\hat A\,(1-\hat A)^2} = \frac{x\,\hat A}{(1-\hat A)^2}.$$
+Applying $\psi^{-1} = \hat A$ to both sides gives $\hat A^2 = \hat A\bigl(x\hat A/(1-\hat A)^2\bigr)$. By uniqueness, $A = \hat A$.
+So $A$ has integer coefficients and $x = \psi(A)$.</p>
+
+<p><i>Reduction mod 2.</i> In $\mathbb{F}_2[[y]]$ we have $(1-y^{2^k})^2 = 1 + y^{2^{k+1}}$, and
+$\prod_{k\ge0}(1+y^{2^{k+1}}) = \sum_{j\ge0} y^{2j} = 1/(1-y^2)$, because every even number is a sum of distinct
+powers $2^{k+1}$ in exactly one way. Hence $\psi(y) \equiv y/(1-y^2)$, and $x = \psi(A)$ gives
+$$A \equiv x(1-A^2) \equiv x + x\,A(x^2) \pmod 2.$$
+Reading off coefficients: $a(1) \equiv 1$, $a(2m) \equiv 0$ and $a(2m+1) \equiv a(m)$ for $m \ge 1$.
+By induction $a(n)$ is odd iff $n+1$ is a power of 2. <span class="qed">∎</span></p>
+</div>
+
+<h2>4. A378575, A378576 and the general case $A = x + xA^{\circ m}$</h2>
+
+<p><a href="https://oeis.org/A378575">A378575</a> satisfies $A = x + x\,A^{\circ 5}$ and its entry states
+<i>Conjecture: $a(n) \equiv 1 \pmod 4$ for $n \ge 1$.</i>
+<a href="https://oeis.org/A378576">A378576</a> satisfies $A = x + x\,A^{\circ 6}$ and its entry states
+<i>Conjecture: $a(n) \equiv 1 \pmod 5$ for $n \ge 1$.</i> Both follow from one statement.</p>
+
+<div class="thm"><b>Theorem 4.</b> Let $m \ge 2$ and let $A \in \mathbb{Z}[[x]]$ be the series with $A = x + x\,A^{\circ m}$.
+Then $a(n) \equiv 1 \pmod{m-1}$ for every $n \ge 1$. For $m=5$ and $m=6$ this proves both conjectures.</div>
+
+<div class="proof">
+<p>The series is well defined: $a(1)=1$ and $a(n) = [x^{n-1}]A^{\circ m}$, which depends only on $a(1),\dots,a(n-1)$.</p>
+<p>Let $L(x) = x/(1-x) = \sum_{n\ge1}x^n$. By induction $L^{\circ k}(x) = x/(1-kx)$, since
+$L\bigl(x/(1-kx)\bigr) = x/(1-(k+1)x)$. Put $N = m-1$. As $m \equiv 1 \pmod N$,
+$$L^{\circ m} = \sum_{n\ge1} m^{n-1}x^n \equiv \sum_{n\ge1}x^n = L \pmod N.$$</p>
+<p>We show $a(n) \equiv 1 \pmod N$ by induction on $n$. It holds for $n=1$. If $a(i) \equiv 1$ for all $i<n$, then
+$A \equiv L$ modulo $N$ and modulo $x^n$. Composition respects this congruence, because both series have zero constant term.
+So $A^{\circ m} \equiv L^{\circ m}$ modulo $N$ and $x^n$, and $a(n) = [x^{n-1}]A^{\circ m} \equiv [x^{n-1}]L^{\circ m} \equiv 1 \pmod N$.
+<span class="qed">∎</span></p>
+</div>
+
+<h2>5. Numerical confirmation</h2>
+
+<p>The proofs above are complete as written. As a check against typos, <a href="verify/oeis_checks.gp"><code>verify/oeis_checks.gp</code></a>
+recomputes each series in PARI/GP and tests every statement.</p>
+<table>
+<tr><th>Sequence</th><th>Statement</th><th>Range checked</th></tr>
+<tr><td>A363560</td><td>$3 \mid a(n)$ for $n \not\equiv 1 \pmod 7$; $a(7k+1) \equiv d(k)$</td><td>$n \le 250$</td></tr>
+<tr><td>A395839</td><td>parity, and the residues mod 3</td><td>$n \le 2000$</td></tr>
+<tr><td>A373312</td><td>the product formula solves (3.1); parity</td><td>$n \le 200$</td></tr>
+<tr><td>$A = x + xA^{\circ m}$</td><td>$a(n) \equiv 1 \pmod{m-1}$, for $m = 3,\dots,7$</td><td>$n \le 26$</td></tr>
+</table>
+
+<h2>6. Notes on Graffiti conjectures (Written on the Wall II)</h2>
+
+<p>The <a href="https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html">Written on the Wall II</a> list
+(E. DeLaVina) records conjectures generated by the program Graffiti.pc. Here $G$ is a finite, simple, connected graph
+with $n \ge 2$ vertices; $\mathrm{path}(G)$ is the number of vertices of a largest induced path, $\mathrm{tree}(G)$
+the number of vertices of a largest induced tree, $p(G)$ the path covering number, $\delta(G)$ the minimum degree, and
+$\operatorname{rad}(G)$ the radius.</p>
+
+<h3>6.1 Conjecture 137: $\mathrm{path}(G) \ge 4/p(\overline G)$</h3>
+
+<div class="prop"><b>Proposition 5.</b> Every connected graph $G$ with $n \ge 2$ vertices satisfies $\mathrm{path}(G) \ge 4/p(\overline G)$.</div>
+<div class="proof">
+<p>If $G$ contains an induced path on 4 vertices, then $\mathrm{path}(G) \ge 4 \ge 4/p(\overline G)$, since $p(\overline G) \ge 1$.
+Otherwise $G$ is $P_4$-free, that is, a cograph. A connected cograph with at least two vertices has a disconnected
+complement (Seinsche, 1974). Every path of $\overline G$ lies inside one component, so a path cover of $\overline G$ needs
+at least two paths and $p(\overline G) \ge 2$. Then $4/p(\overline G) \le 2 \le \mathrm{path}(G)$, because any edge of $G$ is an induced
+path on 2 vertices. <span class="qed">∎</span></p>
+</div>
+<p class="small">The formal-conjectures project notes that the WOWII register lists this conjecture as open, with a proof
+submitted on 24 November 2026 that has not been reviewed. The argument above was found independently.</p>
+
+<h3>6.2 Conjecture 84: $\mathrm{tree}(G) \ge 2\operatorname{rad}(G)/\delta(G)$</h3>
+
+<div class="prop"><b>Proposition 6.</b> Conjecture 84 holds for every connected graph with $\delta(G) \ge 2$.
+For $\delta(G) = 1$ the conjectured bound $2\operatorname{rad}(G)$ is at most one more than a known lower bound.</div>
+<div class="proof">
+<p>A shortest path between two vertices at distance $\operatorname{diam}(G)$ is an induced path, hence an induced tree, with
+$\operatorname{diam}(G)+1 \ge \operatorname{rad}(G)+1$ vertices. If $\delta \ge 2$ then
+$2\operatorname{rad}/\delta \le \operatorname{rad} < \operatorname{rad}+1 \le \mathrm{tree}(G)$.
+For $\delta = 1$ the conjecture asks for $\mathrm{tree}(G) \ge 2\operatorname{rad}(G)$. Erdős, Saks and Sós (J. Combin. Theory Ser. B, 1986)
+proved that every connected graph of radius $r$ has an induced path on $2r-1$ vertices, so $\mathrm{tree}(G) \ge 2r-1$.
+<span class="qed">∎</span></p>
+</div>
+<p>So Conjecture 84 is now open only for graphs with a vertex of degree 1, where the remaining gap is a single vertex.
+The bound $2r$ cannot hold without the leaf: the even cycle $C_{2r}$ has $\mathrm{tree} = 2r-1$.</p>
+
+<h3>6.3 An exhaustive search</h3>
+
+<p>We tested 15 conjectures that formal-conjectures marks as open (WOWII 40, 84, 180, 189, 199, 298, 384b,
+389a with its two rounding variants, 392f, 399c, 402, 418b, 434d and 434e) on every connected graph with 2 to 10 vertices,
+11,989,763 graphs in all, generated with nauty's <code>geng</code>. Every invariant was computed exactly by enumerating subsets.
+No counterexample exists in this range. The program is <a href="verify/wowii_search.c"><code>verify/wowii_search.c</code></a>.
+This is evidence, not a proof.</p>
+
+<h2>References</h2>
+<ul class="small">
+<li>OEIS Foundation, <i>The On-Line Encyclopedia of Integer Sequences</i>, entries A363560, A395839, A373312, A378575, A378576.</li>
+<li>P. Erdős, M. Saks, V. T. Sós, Maximum induced trees in graphs, <i>J. Combin. Theory Ser. B</i> 41 (1986) 61–79.</li>
+<li>D. Seinsche, On a property of the class of n-colorable graphs, <i>J. Combin. Theory Ser. B</i> 16 (1974) 191–193.</li>
+<li>E. DeLaVina, <i>Written on the Wall II (Conjectures of Graffiti.pc)</i>, University of Houston–Downtown.</li>
+<li>Google DeepMind, <i>formal-conjectures</i>, github.com/google-deepmind/formal-conjectures.</li>
+<li>B. D. McKay, A. Piperno, Practical graph isomorphism II, <i>J. Symbolic Comput.</i> 60 (2014) 94–112 (nauty).</li>
+</ul>
+
+<p class="small">Acknowledgement: the searches, computations and drafting were done with the help of Claude, an AI assistant
+by Anthropic. All proofs were checked by hand and numerically.</p>
+
+</body>
+</html>
