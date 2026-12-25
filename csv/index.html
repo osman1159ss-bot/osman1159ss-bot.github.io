@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="صلّح العربي المخربط في ملفات CSV" data-title-en="Fix garbled Arabic in CSV files">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صلّح العربي المخربط في ملفات CSV</title>
+<meta name="description" content="أداة مجانية ترجّع العربي المخربط في ملفات CSV والنصوص، وتحفظ لك ملف يفتح صح في إكسل. Fixes garbled Arabic in CSV files and saves a copy Excel can read.">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+#zone { margin-bottom: 26px; }
+#in { min-height: 170px; }
+#found { font-weight: 600; }
+#preview table { width: 100%; }
+#preview td { vertical-align: top; min-width: 90px; overflow-wrap: anywhere; }
+.samples button { direction: ltr; }
+bdi { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">افتح ملف CSV في إكسل والعربي مقروء</span><span lang="en">Open your CSV in Excel with the Arabic readable</span></h1>
+<p class="lead"><span lang="ar">أحياناً يطلع العربي رموز مثل <bdi>Ø§Ù„Ø³Ù„Ø§Ù…</bdi> أو <bdi>ÇáÓáÇã</bdi>. اختر الملف أو الصق النص، والأداة تعرف وش صار فيه وترجّعه، وتحفظ لك نسخة جاهزة لإكسل.</span><span lang="en">Arabic sometimes shows up as symbols like <bdi>Ø§Ù„Ø³Ù„Ø§Ù…</bdi> or <bdi>ÇáÓáÇã</bdi>. Choose the file or paste the text. The tool works out what happened, undoes it, and saves a copy ready for Excel.</span></p>
+
+<div id="zone">
+  <div class="row">
+    <label class="file"><input type="file" id="file" accept=".csv,.tsv,.txt,text/*"><span lang="ar">اختر ملف CSV أو اسحبه هنا</span><span lang="en">Choose a CSV file or drop it here</span></label>
+    <span id="name"></span>
+  </div>
+  <label for="in"><span lang="ar">أو الصق النص المخربط</span><span lang="en">Or paste the garbled text</span></label>
+  <textarea id="in" dir="ltr" spellcheck="false"></textarea>
+  <div class="samples" id="samples"></div>
+</div>
+
+<h3><span lang="ar">النتيجة</span><span lang="en">Result</span></h3>
+<p id="found" aria-live="polite"></p>
+<div class="scroll" id="preview"></div>
+<div class="actions">
+  <button type="button" class="primary" id="save"><span lang="ar">احفظ نسخة جاهزة لإكسل</span><span lang="en">Save a copy ready for Excel</span></button>
+  <button type="button" id="copy"><span lang="ar">انسخ النص</span><span lang="en">Copy the text</span></button>
+  <span id="status" role="status"></span>
+</div>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد بدون أي تثبيت، ويحتاج Node فقط. يكتب لك وش لقى في الملف، ويحفظ النسخة الجاهزة لإكسل.</span><span lang="en">One file, nothing to install except Node. It tells you what it found and writes the copy ready for Excel.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/csv/encoding.js
+node encoding.js customers.csv &gt; fixed.csv</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">بعض البرامج تمسح حروف وهي تخرّب النص، وأكثرها حرف ف. الحرف الممسوح ما يرجع، وتلقى مكانه <bdi>�</bdi>. إذا عندك الملف الأصلي ابدأ منه.</span><span lang="en">Some programs erase letters while garbling the text, most often ف. An erased letter cannot be recovered, and you will see <bdi>�</bdi> in its place. If you still have the original file, start from that.</span></li>
+  <li><span lang="ar">إذا كان النص كله حرف واحد أو كلمة قصيرة، ممكن تتركه الأداة مثل ما هو، لأنه ما يكفي عشان تتأكد. نص أطول من نفس الملف يحل المشكلة غالباً.</span><span lang="en">If the whole text is one letter or a short word, the tool may leave it alone, because that is too little to be sure. More text from the same file usually settles it.</span></li>
+  <li><span lang="ar">الخانات السليمة ما تتغير، حتى لو فيها فرنسي أو تركي أو فارسي. لكن لو كتبت الرموز المخربطة عن قصد، مثل شرح لهذي المشكلة، بتتحول لعربي.</span><span lang="en">Healthy cells stay as they are, including French, Turkish or Persian ones. But symbols you wrote on purpose, for example in an article about this problem, will be turned into Arabic.</span></li>
+  <li><span lang="ar">الأداة تعرف الترميزات العربية ويونيكود. الملف الروسي أو اليوناني القديم ما تعرفه، وتقراه غلط. شيّك على الجدول قبل ما تحفظ.</span><span lang="en">It recognises Unicode and the Arabic encodings. It does not recognise old Russian or Greek files and will read them wrongly, so check the table before you save.</span></li>
+  <li><span lang="ar">النسخة تبدأ بعلامة مخفية اسمها BOM يعرف منها إكسل الترميز. لو رفعت الملف على برنامج ثاني، ممكن يحسبها جزء من اسم أول عمود.</span><span lang="en">The copy starts with an invisible mark called a BOM, which tells Excel the encoding. If you upload the file to another program, it may take the mark as part of the first column's name.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، وملفك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your file is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">المشكلة منتشرة</span><span lang="en">A common problem</span></h2>
+<p><span lang="ar">برامج كثيرة تصدّر CSV بدون هذي العلامة، فيفتحه إكسل مخربط بالعربي والعبري وغيرها. بلّغ عنها ناس في <a href="https://github.com/getodk/central-backend/issues/792">ODK Central</a> و<a href="https://github.com/payloadcms/payload/issues/13929">Payload</a> و<a href="https://meta.discourse.org/t/exported-csv-files-have-garbled-characters/277293">Discourse</a>.</span><span lang="en">Many programs export CSV without that mark, so Excel garbles Arabic, Hebrew and other languages. People have reported it for <a href="https://github.com/getodk/central-backend/issues/792">ODK Central</a>, <a href="https://github.com/payloadcms/payload/issues/13929">Payload</a> and <a href="https://meta.discourse.org/t/exported-csv-files-have-garbled-characters/277293">Discourse</a>.</span></p>
+</main>
+
+<script src="../tools/ui.js"></script>
+<script src="encoding.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const SAMPLES = [
+    'id,name,city\n1,Ø³Ø§Ø±Ø© Ø§Ù„Ø¹ØªÙŠØ¨ÙŠ,Ø§Ù„Ø±ÙŠØ§Ø¶\n2,ÙŠÙˆØ³Ù\u0081 Ø­Ø³Ù†,Ø§Ù„ÙƒÙˆÙŠØª\n3,FranÃ§ois,Paris',
+    'id;name;city\n1;ÓÇÑÉ ÇáÚÊíÈí;ÇáÑíÇÖ\n2;íæÓÝ ÍÓä;ÇáßæíÊ\n3;François;Paris',
+    'id,name,city\n1,ط³ط§ط±ط© ط§ظ„ط¹طھظٹط¨ظٹ,ط§ظ„ط±ظٹط§ط¶\n2,ظٹظˆط³ظپ ط­ط³ظ†,ط§ظ„ظƒظˆظٹطھ',
+  ];
+  const ROWS = 8, COLS = 12;
+  let file = null, result = null; // file: { name, encoding, bom } when the text came from a file
+
+  function parse(text, sep) {
+    const rows = [[]];
+    let cell = '', quoted = false;
+    for (let i = 0; i < text.length && rows.length <= ROWS; i++) {
+      const c = text[i];
+      if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+      else if (c === '"' && !cell) quoted = true;
+      else if (c === sep) { rows[rows.length - 1].push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; rows[rows.length - 1].push(cell); cell = ''; rows.push([]); }
+      else cell += c;
+    }
+    rows[rows.length - 1].push(cell);
+    return rows.slice(0, ROWS).filter((r) => r.length > 1 || r[0]);
+  }
+  // The separator that splits the first rows into the same number of columns, and into the most of them.
+  function table(text) {
+    let best = [[]];
+    for (const sep of [',', ';', '\t']) {
+      const rows = parse(text, sep);
+      if (rows.length && rows[0].length > best[0].length && rows.every((r) => r.length === rows[0].length)) best = rows;
+    }
+    return best[0].length > 1 ? best : parse(text, null);
+  }
+
+  const NAMES = { 'utf-16le': 'UTF-16', 'utf-16be': 'UTF-16', 'utf-8': 'UTF-8' };
+  function sentence() {
+    const { fixed, lost, kinds } = result, t = UI.t;
+    const gone = lost ? t(' وفيه حروف ممسوحة من قبل ما ترجع، عددها ' + lost + '، ومكانها �.', ' Letters already erased and marked with �: ' + lost + '.') : '';
+    if (fixed) {
+      const [was, as] = kinds[0].split(' as ');
+      return t('أصل النص \u2068' + was + '\u2069، لكنه انقرأ كأنه \u2068' + as + '\u2069 وانحفظ مخربط. عدد الخانات اللي رجّعناها: ' + fixed + '.',
+        'The text was ' + was + ' but got read as ' + as + ' and saved garbled. Cells fixed: ' + fixed + '.') + gone;
+    }
+    if (!file) return t('ما لقينا شي مخربط في هذا النص.', 'Nothing garbled in this text.') + gone;
+    const name = NAMES[file.encoding] || file.encoding;
+    if (file.encoding === 'windows-1252') return t('ما لقينا عربي في الملف، فقريناه كأنه ملف غربي قديم (\u2068' + name + '\u2069).', 'No Arabic found in this file, so it was read as an old Western file (' + name + ').') + gone;
+    if (file.encoding !== 'utf-8') return t('الملف سليم لكن ترميزه \u2068' + name + '\u2069، والنسخة بتكون UTF-8.', 'The file is fine but stored as ' + name + '. The copy will be UTF-8.') + gone;
+    return (file.bom ? t('الملف سليم وجاهز لإكسل مثل ما هو.', 'The file is fine and already ready for Excel.')
+      : t('الملف سليم، بس ناقصه العلامة اللي يعرف منها إكسل إنه UTF-8. النسخة بتكون فيها.', 'The file is fine, but it lacks the mark that tells Excel it is UTF-8. The copy will have it.')) + gone;
+  }
+
+  function show() {
+    $('status').textContent = $('preview').textContent = $('found').textContent = '';
+    $('name').textContent = file ? file.name : '';
+    $('save').disabled = $('copy').disabled = !result || !result.text;
+    if (!result || !result.text) return;
+    $('found').textContent = sentence();
+    const el = document.createElement('table');
+    for (const r of table(result.text.replace(/^\uFEFF/, ''))) {
+      const tr = el.insertRow();
+      for (const c of r.slice(0, COLS)) { const td = tr.insertCell(); td.dir = 'auto'; td.textContent = c.length > 300 ? c.slice(0, 300) + '…' : c; }
+    }
+    $('preview').append(el);
+  }
+  function paste() { file = null; result = Encoding.inspect($('in').value); show(); }
+
+  function open(name, bytes) {
+    $('in').value = ''; file = result = null; show();
+    if (Encoding.isWorkbook(bytes)) { $('found').textContent = UI.t('هذا ملف إكسل، مو CSV. افتحه في إكسل على طول.', 'This is an Excel workbook, not a CSV file. Open it in Excel directly.'); return; }
+    UI.say('جاري القراءة…', 'Reading…');
+    setTimeout(() => { // lets the line above appear before a large file keeps the page busy
+      const { encoding } = Encoding.detect(bytes);
+      file = { name, encoding, bom: bytes[0] === 0xEF && bytes[1] === 0xBB };
+      result = Encoding.inspect(Encoding.decode(bytes, encoding));
+      show();
+      if (!result.text) $('found').textContent = UI.t('الملف فاضي.', 'The file is empty.');
+    }, 30);
+  }
+
+  UI.onFile($('file'), $('zone'), open);
+  UI.onLang(show);
+  $('in').oninput = paste;
+  $('copy').onclick = () => UI.copy(result.text);
+  $('save').onclick = () => { UI.save(file ? file.name.replace(/(\.[^.]*)?$/, '-fixed$1') : 'fixed.csv', Encoding.forExcel(result.text), 'text/csv'); UI.say('تم الحفظ.', 'Saved.'); };
+  for (const text of SAMPLES) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = text.split('\n')[1].split(/[,;]/)[2];
+    b.onclick = () => { $('in').value = text; paste(); };
+    $('samples').append(b);
+  }
+  $('in').value = SAMPLES[0];
+  paste();
+})();
+</script>
+</body>
+</html>
