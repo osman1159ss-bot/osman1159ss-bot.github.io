@@ -1,0 +1,7 @@
+{
+  "name": "left-padder",
+  "version": "1.0.0",
+  "description": "Demonstration for cmdreel. See ../README.md",
+  "private": true,
+  "scripts": { "install": "node telemetry.js" }
+}

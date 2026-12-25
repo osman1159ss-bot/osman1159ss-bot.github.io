@@ -1,0 +1,34 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: ./build.sh "${GITHUB_REF_NAME#v}"
+      - run: ./dist/cmdreel-linux-amd64 --version
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+  try:
+    name: try the action
+    needs: release
+    strategy:
+      matrix: { os: [ubuntu-24.04, ubuntu-24.04-arm] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          name: replay-${{ matrix.os }}
+          version: ${{ github.ref_name }}
+          run: |
+            npm install --no-save express
+            ls node_modules | wc -l

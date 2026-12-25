@@ -1,0 +1,50 @@
+name: cmdreel
+description: Run a step and see what it did. Which servers, files and programs, what it waited for, and a replay to play back.
+branding: { icon: play, color: blue }
+inputs:
+  run:
+    description: The commands to run, as in a normal "run" step.
+    required: true
+  lock:
+    description: A lock file to check against. The step fails when it uses a server, program or place that is not in it.
+    default: ""
+  name:
+    description: Name of the uploaded replay. Give each use in a workflow its own.
+    default: cmdreel
+  upload:
+    description: Upload the replay as an artifact of the run.
+    default: "true"
+  version:
+    description: Version of cmdreel, such as 0.1.0.
+    default: latest
+  working-directory:
+    description: Where to run.
+    default: .
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env: { VERSION: "${{ inputs.version }}", CMDREEL_BIN: "${{ runner.temp }}/cmdreel-bin" }
+      run: '"$GITHUB_ACTION_PATH/install.sh" "$VERSION"'
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CMDREEL_RUN: ${{ inputs.run }}
+        CMDREEL_LOCK: ${{ inputs.lock }}
+        CMDREEL_OUT: ${{ runner.temp }}/cmdreel-${{ inputs.name }}
+      run: |
+        mkdir -p "$CMDREEL_OUT"
+        script=$CMDREEL_RUN lock=$CMDREEL_LOCK out=$CMDREEL_OUT
+        unset CMDREEL_RUN CMDREEL_LOCK CMDREEL_OUT
+        args=(-o "$out/replay.html" -o "$out/summary.md" -o "$out/recording.json")
+        [ -z "$lock" ] || args+=(--check "$lock")
+        code=0
+        "$RUNNER_TEMP/cmdreel-bin/cmdreel" "${args[@]}" bash --noprofile --norc -eo pipefail -c "$script" || code=$?
+        [ ! -f "$out/summary.md" ] || cat "$out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"
+    - if: ${{ !cancelled() && inputs.upload == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/cmdreel-${{ inputs.name }}
+        if-no-files-found: ignore
