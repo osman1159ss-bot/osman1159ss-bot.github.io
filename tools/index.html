@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="أدوات للعربي والكود" data-title-en="Tools for Arabic and code">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات للعربي والكود</title>
+<meta name="description" content="أدوات مجانية تصلح مشاكل العربي في البرامج والمواقع. Free tools that fix common problems with Arabic text, math and websites.">
+<link rel="stylesheet" href="tools.css">
+<style>
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 32px; align-items: center; padding: 22px 0; border-top: 1px solid var(--line); }
+.tool h2 { margin: 0 0 4px; }
+.tool p { margin: 0; }
+.eg { display: grid; gap: 6px; direction: ltr; }
+.eg div { background: var(--surface); border: 1px solid var(--bad); border-radius: 8px; padding: 6px 14px; overflow-wrap: anywhere; }
+.eg div:last-child { border-color: var(--accent); }
+.eg [dir=rtl] { text-align: right; }
+@media (max-width: 680px) { .tool { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../"><span lang="ar">الصفحة الرئيسية</span><span lang="en">Home</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">أدوات تصلح مشاكل العربي في البرامج والمواقع</span><span lang="en">Tools that fix Arabic text in apps and websites</span></h1>
+<p class="lead"><span lang="ar">كل أداة تحل مشكلة بلّغ عنها ناس في الإنترنت. تشتغل داخل متصفحك، وملفاتك ونصوصك ما تنرسل لأي مكان.</span><span lang="en">Each one solves a problem people have reported in public. They run in your browser, and your files and text are not sent anywhere.</span></p>
+
+<section class="tool">
+  <div><h2><a href="../rtl/"><span lang="ar">ترتيب العربي مع الإنجليزي</span><span lang="en">Mixed Arabic and English</span></a></h2>
+  <p><span lang="ar">للكلام اللي فيه كود أو أسماء إنجليزية في قتهب والمحادثات والتيرمنال.</span><span lang="en">For sentences with code or English names, on GitHub, in chats and in terminals.</span></p></div>
+  <div class="eg"><div dir="rtl">لغة C++ أسرع من C#</div><div dir="rtl">لغة <bdi dir="ltr">C++</bdi> أسرع من <bdi dir="ltr">C#</bdi></div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../pdf/"><span lang="ar">عربي منسوخ من PDF</span><span lang="en">Arabic copied from a PDF</span></a></h2>
+  <p><span lang="ar">يرجّع الحروف المعكوسة لترتيبها الطبيعي.</span><span lang="en">Puts reversed letters back in their normal order.</span></p></div>
+  <div class="eg"><div dir="rtl">ةسردملا يف باتكلا</div><div dir="rtl">الكتاب في المدرسة</div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../csv/"><span lang="ar">رموز غريبة بدل العربي</span><span lang="en">Garbled Arabic files</span></a></h2>
+  <p><span lang="ar">يصلح ملفات CSV والنصوص، ويحفظها بشكل يفهمه Excel.</span><span lang="en">Repairs CSV and text files and saves them so that Excel can read them.</span></p></div>
+  <div class="eg"><div>Ù…Ø±Ø­Ø¨Ø§</div><div dir="rtl">مرحبا</div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../subs/"><span lang="ar">ترجمة الأفلام</span><span lang="en">Subtitles</span></a></h2>
+  <p><span lang="ar">يرجّع النقطة وعلامة التعجب لمكانها، ويضبط التوقيت.</span><span lang="en">Moves the full stop and exclamation mark back to their place, and shifts the timing.</span></p></div>
+  <div class="eg"><div dir="ltr">وصلنا أخيراً!</div><div dir="rtl">وصلنا أخيراً!</div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../math/"><span lang="ar">معادلات ما تظهر</span><span lang="en">Math that doesn't render</span></a></h2>
+  <p><span lang="ar">يحوّل معادلات المحادثات للشكل اللي يفهمه قتهب وObsidian.</span><span lang="en">Converts formulas from AI chats to the form GitHub and Obsidian understand.</span></p></div>
+  <div class="eg"><div>\( x^2 + 1 \)</div><div>$x^2 + 1$</div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../search/"><span lang="ar">بحث يفهم العربي</span><span lang="en">Search that handles Arabic</span></a></h2>
+  <p><span lang="ar">مكتبة للمطورين. تلقى الكلمة بالهمزة وبدونها، وبالتشكيل وبدونه.</span><span lang="en">A library for developers. It finds a word with or without its hamza and vowel marks.</span></p></div>
+  <div class="eg"><div dir="rtl">«مدرسه» ما تطابق «مَدْرَسَة»</div><div dir="rtl">«مدرسه» تطابق «مَدْرَسَة»</div></div>
+</section>
+
+<section class="tool">
+  <div><h2><a href="../doctor/"><span lang="ar">فحص مواقع GitHub Pages</span><span lang="en">GitHub Pages check</span></a></h2>
+  <p><span lang="ar">موقعك فاضي أو بدون تصميم؟ يقول لك أي ملف ناقص وكيف تصلحه.</span><span lang="en">Is your site blank or unstyled? It names the missing file and how to fix it.</span></p></div>
+  <div class="eg"><div>css/Style.css → 404</div><div>css/style.css</div></div>
+</section>
+</main>
+<script src="ui.js"></script>
+</body>
+</html>
