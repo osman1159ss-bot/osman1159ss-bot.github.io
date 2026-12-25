@@ -1,68 +1,24 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-title-ar="سطر: رتّب العربي مع الإنجليزي" data-title-en="Satr: put mixed Arabic and English in order">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سطر: رتّب العربي مع الإنجليزي</title>
 <meta name="description" content="أداة مجانية ترتّب النص العربي المخلوط بالإنجليزي والكود في قتهب والمحادثات والتيرمنال. Fixes scrambled Arabic and English text.">
+<link rel="stylesheet" href="../tools/tools.css">
 <style>
-@font-face { font-family: 'Naskh'; src: url(../fonts/arabic.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Fira'; src: url(../fonts/sans-r.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Fira'; src: url(../fonts/sans-b.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
-:root {
-  color-scheme: light dark;
-  --bg: #F4F2EC; --surface: #FFF; --line: #D8D3C7; --ink: #18223A; --muted: #5C6577; --accent: #1F7A8C; --accent-ink: #FFF; --mark: #D98E04; --bad: #B23A48;
-  --term: #0D1424; --term-ink: #E9EDF5;
-}
-@media (prefers-color-scheme: dark) { :root { --bg: #0D1424; --surface: #141D31; --line: #31406A; --ink: #E9EDF5; --muted: #A0AABF; --accent: #46B3C6; --accent-ink: #06222A; --mark: #F0AE3C; --bad: #E2707E; --term: #070B14; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.75 'Fira', 'Naskh', 'Noto Naskh Arabic', 'Segoe UI', sans-serif; }
-html[lang=ar] [lang=en], html[lang=en] [lang=ar] { display: none; }
-main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
-.name { font-size: 26px; font-weight: 700; }
-h1 { font-size: clamp(30px, 5.4vw, 50px); line-height: 1.35; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
-h2 { font-size: 25px; line-height: 1.4; margin: 56px 0 10px; }
-p { margin: 0 0 14px; max-width: 66ch; }
-.lead { color: var(--muted); margin-bottom: 32px; }
-a { color: var(--accent); text-underline-offset: 4px; }
-code, pre, .cmd { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Naskh', monospace; }
-p code, li code { direction: ltr; unicode-bidi: isolate; font-size: .86em; }
-button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; padding: 4px 16px; cursor: pointer; }
-button:hover { border-color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; max-width: 100%; }
-.tabs button { border: 0; border-radius: 0; }
-.tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
-label { display: block; font-weight: 600; margin-bottom: 6px; }
-textarea { width: 100%; min-height: 150px; resize: vertical; padding: 14px 16px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; unicode-bidi: plaintext; }
-.samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 26px; }
-.samples button { font-size: 16px; padding: 2px 14px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.pair > div { min-width: 0; }
-.pair h3 { font-size: 18px; margin: 0 0 6px; }
-.out { min-height: 120px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
-.out > div { min-height: 1.75em; white-space: pre-wrap; }
 #before { border-color: var(--bad); }
 #after { border-color: var(--accent); }
 .iso { box-shadow: 0 2px 0 var(--mark); }
 .term .out { background: var(--term); color: var(--term-ink); font-family: ui-monospace, Menlo, Consolas, 'Naskh', monospace; font-size: 17px; direction: ltr; text-align: left; }
 .term .out > div { direction: ltr; unicode-bidi: bidi-override; }
 .term .out span { display: inline-block; white-space: pre; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
-#status { color: var(--muted); font-size: 16px; }
-.cmd { direction: ltr; text-align: left; background: var(--term); color: var(--term-ink); padding: 14px 16px; border-radius: 10px; font-size: 15px; line-height: 1.7; overflow-x: auto; margin: 0 0 14px; }
-.drag { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 20px; border-radius: 8px; background: var(--mark); color: #18223A; font-weight: 600; text-decoration: none; cursor: grab; margin-bottom: 14px; }
-ul { padding-inline-start: 22px; margin: 0; max-width: 66ch; }
-li { margin-bottom: 10px; }
-@media (max-width: 680px) { .pair { grid-template-columns: 1fr; } .tabs { display: flex; } .tabs button { flex: 1; padding: 4px 8px; } }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <span class="name"><span lang="ar">سطر</span><span lang="en">Satr</span></span>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
   <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
 </header>
 
@@ -110,6 +66,7 @@ cat comment.md | node bidi.js isolate</pre>
 <p><span lang="ar">بلّغ عنها ناس كثير، منهم في <a href="https://github.com/xtermjs/xterm.js/issues/701">xterm.js</a> و<a href="https://github.com/ghostty-org/ghostty/discussions/9774">Ghostty</a> و<a href="https://forum.cursor.com/t/arabic-english-mixed-text-is-visually-reordered-incorrectly-in-cursor-chat-rtl-ltr-issue/152615">Cursor</a>.</span><span lang="en">People have reported it for <a href="https://github.com/xtermjs/xterm.js/issues/701">xterm.js</a>, <a href="https://github.com/ghostty-org/ghostty/discussions/9774">Ghostty</a> and <a href="https://forum.cursor.com/t/arabic-english-mixed-text-is-visually-reordered-incorrectly-in-cursor-chat-rtl-ltr-issue/152615">Cursor</a>, among others.</span></p>
 </main>
 
+<script src="../tools/ui.js"></script>
 <script src="bidi.js"></script>
 <script>
 (function () {
@@ -153,11 +110,7 @@ cat comment.md | node bidi.js isolate</pre>
     $('status').textContent = '';
   }
 
-  function say(ar, en) { $('status').textContent = document.documentElement.lang === 'ar' ? ar : en; }
-  $('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(result); say('تم النسخ. الصقه وين ما تبي.', 'Copied. Paste it anywhere.'); }
-    catch (e) { say('المتصفح منع النسخ. حدّد نص «بعد» وانسخه بيدك.', 'The browser blocked copying. Select the "After" text and copy it by hand.'); }
-  };
+  $('copy').onclick = () => UI.copy(result);
   $('in').oninput = render;
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => {
     mode = b.dataset.mode;
@@ -169,13 +122,6 @@ cat comment.md | node bidi.js isolate</pre>
     b.onclick = () => { $('in').value = text; render(); };
     $('samples').append(b);
   }
-
-  const setLang = (l) => {
-    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-    document.title = l === 'ar' ? 'سطر: رتّب العربي مع الإنجليزي' : 'Satr: put mixed Arabic and English in order';
-    $('status').textContent = '';
-  };
-  $('lang').onclick = () => setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
 
   /* Runs on other people's pages: only adds one attribute and one <style>, and removes both when clicked again. */
   function fixPage() {
@@ -220,10 +166,9 @@ cat comment.md | node bidi.js isolate</pre>
   }
   const link = $('bookmarklet');
   link.href = 'javascript:' + encodeURIComponent('(' + fixPage.toString().replace(/\n\s*/g, '\n') + ')()');
-  link.onclick = (e) => { e.preventDefault(); say('', ''); alert(document.documentElement.lang === 'ar' ? 'لا تضغطه هنا. اسحبه إلى شريط المفضلة، ثم اضغطه في الموقع اللي تبي ترتّبه.' : 'Don\'t click it here. Drag it to your bookmarks bar, then click it on the site you want to fix.'); };
+  link.onclick = (e) => { e.preventDefault(); alert(UI.t('لا تضغطه هنا. اسحبه إلى شريط المفضلة، ثم اضغطه في الموقع اللي تبي ترتّبه.', 'Don\'t click it here. Drag it to your bookmarks bar, then click it on the site you want to fix.')); };
 
   $('in').value = SAMPLES[0][1];
-  if (/[?&]lang=en\b/.test(location.search)) setLang('en');
   render();
 })();
 </script>
