@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="فاحص الموقع: ليش موقعك على GitHub Pages فاضي؟" data-title-en="Site doctor: why is your GitHub Pages site blank?">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاحص الموقع: ليش موقعك على GitHub Pages فاضي؟</title>
+<meta name="description" content="أداة مجانية تفحص مجلد موقعك وتقول لك ليش يطلع فاضي أو بدون تنسيق على GitHub Pages. Finds missing files and wrong paths on GitHub Pages sites.">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+.steps { margin-bottom: 20px; }
+#zone { border: 1px dashed var(--line); border-radius: 10px; padding: 16px; }
+#zone .row { margin: 0; }
+#zone.dropping { border-color: var(--accent); }
+#base { width: 12em; max-width: 100%; margin-top: 6px; direction: ltr; text-align: left; }
+.hint { color: var(--muted); font-size: 16px; margin: 6px 0 16px; }
+#summary { font-weight: 600; margin: 24px 0 4px; }
+#counts { color: var(--muted); font-size: 16px; }
+#result h3 { font-size: 19px; margin: 24px 0 8px; }
+.problem { background: var(--surface); border: 1px solid var(--line); border-inline-start-width: 4px; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.problem.error { border-inline-start-color: var(--bad); }
+.problem.warning { border-inline-start-color: var(--mark); }
+.problem p { margin: 0 0 4px; }
+.problem p:last-child { margin: 0; }
+.problem .title { font-weight: 600; }
+.problem .place { color: var(--muted); font-size: 16px; }
+bdi { direction: ltr; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">اعرف ليش موقعك على GitHub Pages فاضي أو بدون تنسيق</span><span lang="en">Find out why your GitHub Pages site is blank or has no styles</span></h1>
+<p class="lead"><span lang="ar">الموقع يشتغل على جهازك، وبعد النشر يطلع أبيض. غالباً فيه ملف ما انرفع أو مسار مكتوب غلط. اختر مجلد موقعك، وتطلع لك كل مشكلة مع مكانها وحلها.</span><span lang="en">The site works on your computer, then turns up empty once it is published. Usually a file was never uploaded or a path is wrong. Choose your site's folder to see each problem, where it is and how to fix it.</span></p>
+
+<ol class="steps">
+  <li><span lang="ar">افتح المستودع في قتهب، واضغط Code ثم Download ZIP، وفكّ الملف. كذا تفحص اللي انرفع فعلاً، مو نسخة جهازك.</span><span lang="en">Open your repository on GitHub, choose Code, then Download ZIP, and unpack it. That way you check what was really uploaded, not the copy on your computer.</span></li>
+  <li><span lang="ar">اختر المجلد هنا.</span><span lang="en">Choose that folder here.</span></li>
+</ol>
+
+<div id="zone">
+  <div class="row">
+    <label class="file"><input type="file" id="folder" webkitdirectory multiple><span lang="ar">اختر مجلد الموقع، أو اسحبه هنا</span><span lang="en">Choose the site folder, or drop it here</span></label>
+    <span id="status" role="status"></span>
+  </div>
+</div>
+<label for="base" style="margin-top:16px"><span lang="ar">اسم المشروع في الرابط (اختياري)</span><span lang="en">Project name in the address (optional)</span></label>
+<input type="text" id="base" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="my-project">
+<p class="hint"><span lang="ar">إذا رابطك <code>name.github.io/my-project</code> اكتب <code>my-project</code>. إذا رابطك <code>name.github.io</code> فقط، خله فاضي.</span><span lang="en">If your address is <code>name.github.io/my-project</code>, write <code>my-project</code>. If it is just <code>name.github.io</code>, leave this empty.</span></p>
+
+<div id="result" aria-live="polite">
+  <p id="summary"></p>
+  <p id="counts"></p>
+  <div id="list"></div>
+</div>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد بدون أي تثبيت، ويحتاج Node فقط. شغّله داخل مجلد الموقع. إذا لقى أخطاء يرجع الرقم 1، وإذا ما لقى يرجع 0.</span><span lang="en">One file, nothing to install except Node. Run it in your site's folder. It exits with 1 when there are errors and 0 when there are none.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/doctor/doctor.js
+node doctor.js . --base my-project</pre>
+<p><span lang="ar">وعشان ينفحص موقعك مع كل رفعة، احفظ هذا في <code>.github/workflows/check.yml</code>:</span><span lang="en">To check the site on every push, save this as <code>.github/workflows/check.yml</code>:</span></p>
+<pre class="cmd">on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -O https://osman1159ss-bot.github.io/doctor/doctor.js
+      - run: node doctor.js . --base my-project</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">يقرأ ملفات HTML وCSS فقط. المسارات المكتوبة داخل JavaScript ما ينفحص وجودها، فممكن الفحص يطلع سليم ويبقى ملف ناقص يطلبه السكربت.</span><span lang="en">It reads HTML and CSS only. Paths written inside JavaScript are not checked, so the result can be clean while a script still asks for a missing file.</span></li>
+  <li><span lang="ar">مواقع Jekyll تتغير وقت البناء. الفحص يشمل ملفاتها الخام فقط، ويقول لك إذا موقعك منها.</span><span lang="en">Jekyll sites change when they are built. Only their raw files are checked, and the result says so.</span></li>
+  <li><span lang="ar">يفترض أن Pages تنشر من فرع في المستودع. إذا تنشر عن طريق GitHub Actions، افحص المجلد الناتج من البناء، وتجاهل التنبيه عن الأسماء اللي تبدأ بـ <code>_</code>.</span><span lang="en">It assumes Pages publishes from a branch. If you publish with GitHub Actions, check the folder your build creates, and ignore the message about names starting with <code>_</code>.</span></li>
+  <li><span lang="ar">ما يشوف إعدادات Pages ولا الدومين الخاص ولا أخطاء JavaScript.</span><span lang="en">It cannot see your Pages settings, your custom domain setup or JavaScript errors.</span></li>
+  <li><span lang="ar">اختيار مجلد كامل يحتاج متصفح كمبيوتر.</span><span lang="en">Choosing a whole folder needs a browser on a computer.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، وملفاتك ما تنرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your files are not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">المشكلة تتكرر كثير</span><span lang="en">A common problem</span></h2>
+<p><span lang="ar">بلّغ عنها ناس كثير في <a href="https://github.com/orgs/community/discussions/22495">مجتمع قتهب</a> و<a href="https://forum.freecodecamp.org/t/missing-css-file-when-upload-github-website/180805">منتدى freeCodeCamp</a>. وعند قتهب <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites">صفحة رسمية</a> عن خطأ 404 في Pages.</span><span lang="en">People have reported it in the <a href="https://github.com/orgs/community/discussions/22495">GitHub community</a> and on the <a href="https://forum.freecodecamp.org/t/missing-css-file-when-upload-github-website/180805">freeCodeCamp forum</a>. GitHub has an <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites">official page</a> about 404 errors on Pages.</span></p>
+</main>
+
+<script src="../tools/ui.js"></script>
+<script src="doctor.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const EXAMPLE = {
+    'index.html': '<!DOCTYPE html>\n<html>\n<head>\n<link rel="stylesheet" href="css/style.css">\n<script src="js/app.js"><\/script>\n</head>\n<body>\n<img src="images/logo.png">\n<img src="_photos/team.jpg">\n<a href="/about.html">About</a>\n</body>\n</html>',
+    'about.html': '<link rel="stylesheet" href="css/style.css">',
+    'css/Style.css': 'body { color: navy; }',
+    'images/logo.jpg': null,
+    '_photos/team.jpg': null,
+  };
+  const HEADS = { error: ['أخطاء', 'Errors'], warning: ['تنبيهات', 'Warnings'], note: ['ملاحظات', 'Notes'] };
+  let files = EXAMPLE, name = '', latest = 0;
+
+  const el = (parent, tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.append(e); return e; };
+  const code = (parent, text) => { const c = el(parent, 'code'); c.dir = 'ltr'; c.textContent = text; };
+  // Fix sentences keep file names between backticks. Each one becomes its own left-to-right island.
+  const sentence = (parent, text) => text.split('`').forEach((s, i) => { if (i % 2) code(parent, s); else parent.append(s); });
+
+  function render() {
+    const r = Doctor.check(files, { base: $('base').value.trim() || undefined }), groups = Doctor.group(r.problems), list = $('list'), t = UI.t;
+    const n = (s) => groups.filter((g) => g.severity === s).length, e = n('error'), w = n('warning');
+    const summary = $('summary');
+    summary.textContent = '';
+    if (files === EXAMPLE) summary.append(t('مثال لموقع صغير فيه أغلاط معروفة. ', 'An example: a small site with known mistakes. '));
+    else { const b = el(summary, 'bdi'); b.textContent = name; summary.append(': '); }
+    summary.append(e + w ? t('الأخطاء: ' + e + '، التنبيهات: ' + w + '.', 'Errors: ' + e + ', warnings: ' + w + '.')
+      : r.pages ? t('كل ملف تطلبه صفحاتك موجود ومساره صحيح.', 'Every file your pages ask for is there, and its path is right.') : t('ما فيه صفحات HTML نفحصها.', 'There are no HTML pages to check.'));
+    $('counts').textContent = t('المسارات المفحوصة: ' + r.refs + '. الصفحات: ' + r.pages + '. ملفات التنسيق: ' + r.styles + '.', 'Paths checked: ' + r.refs + '. Pages: ' + r.pages + '. Style files: ' + r.styles + '.');
+    if (r.guessed) { $('counts').append(t(' اسم المشروع حسب مساراتك: ', ' Project name, going by your paths: ')); code($('counts'), r.guessed); }
+    list.textContent = '';
+    for (const s of ['error', 'warning', 'note']) {
+      if (!n(s)) continue;
+      el(list, 'h3').textContent = t(...HEADS[s]);
+      for (const g of groups.filter((x) => x.severity === s)) {
+        const box = el(list, 'div', 'problem ' + s), title = el(box, 'p', 'title');
+        title.append(t(...Doctor.KINDS[g.kind]));
+        if (g.target) { title.append(t('، ', ', ')); code(title, g.target); }
+        sentence(el(box, 'p'), t(g.fix.ar, g.fix.en));
+        for (const p of g.places.slice(0, 6)) {
+          if (!p.line) continue;
+          const d = el(box, 'p', 'place');
+          code(d, p.file); d.append(t(' سطر ', ' line ') + p.line + t('، مكتوب ', ', written as ')); code(d, p.ref);
+        }
+        if (g.places.length > 6) el(box, 'p', 'place').textContent = t('وفي أماكن ثانية عددها ' + (g.places.length - 6) + '.', 'And in ' + (g.places.length - 6) + ' more places.');
+      }
+    }
+  }
+
+  /* entries: [[path inside the folder, File]] */
+  async function load(folder, entries) {
+    const turn = ++latest, out = new Map();
+    UI.say('نقرأ الملفات...', 'Reading the files...');
+    try {
+      await Promise.all(entries.map(async ([path, file]) => {
+        const want = Doctor.wants(path);
+        if (want) out.set(path, want === 'text' ? await file.text() : want === 'zip' ? Doctor.zipNames(new Uint8Array(await file.arrayBuffer())) : null);
+      }));
+    } catch (e) { if (turn === latest) UI.say('ما قدرنا نقرأ أحد الملفات. اختر المجلد مرة ثانية.', 'One of the files could not be read. Choose the folder again.'); return; }
+    if (turn !== latest) return;
+    if (!out.size) { UI.say('ما لقينا ملفات. اختر مجلد الموقع نفسه، مو ملف.', 'No files found. Choose the site\'s folder, not a file.'); return; }
+    files = new Map([...out].sort((a, b) => (a[0] < b[0] ? -1 : 1))); name = folder;
+    $('status').textContent = '';
+    render();
+    $('summary').scrollIntoView({ block: 'nearest' });
+  }
+
+  $('folder').onchange = () => {
+    const picked = [...$('folder').files];
+    if (picked.length) load(picked[0].webkitRelativePath.split('/')[0], picked.map((f) => [f.webkitRelativePath.split('/').slice(1).join('/'), f]));
+    $('folder').value = '';
+  };
+
+  async function walk(dir, prefix, out) {
+    const reader = dir.createReader();
+    for (let batch; (batch = await new Promise((ok, no) => reader.readEntries(ok, no))).length;) { // browsers hand out 100 at a time
+      for (const e of batch) {
+        const path = prefix + e.name;
+        if (!Doctor.wants(path)) continue;
+        if (e.isDirectory) await walk(e, path + '/', out);
+        else out.push([path, await new Promise((ok, no) => e.file(ok, no))]);
+      }
+    }
+    return out;
+  }
+  const zone = $('zone');
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dropping'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dropping'));
+  zone.addEventListener('drop', async (e) => {
+    e.preventDefault(); zone.classList.remove('dropping');
+    const dir = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry()).find((x) => x && x.isDirectory);
+    if (!dir) { UI.say('هذا مو مجلد. إذا عندك ملف zip فكّه أول، ثم اسحب المجلد.', 'That is not a folder. If you have a zip, unpack it first, then drop the folder.'); return; }
+    try { load(dir.name, await walk(dir, '', [])); } catch (err) { UI.say('ما قدرنا نقرأ المجلد. جرّب زر الاختيار.', 'The folder could not be read. Try the choose button.'); }
+  });
+  $('base').oninput = render;
+  UI.onLang(render);
+  render();
+})();
+</script>
+</body>
+</html>
