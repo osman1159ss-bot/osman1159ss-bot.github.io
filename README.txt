@@ -8,6 +8,8 @@ Unzip first. Opening index.html from inside the zip viewer will not work.
 How to use it
 -------------
 1. First launch: write one sentence about why you are doing this and set the JBMO date.
+   Then "Find my level first" gives a short check in each area, and the plan starts from your level.
+   You can take it later, repeat it or set the level by hand: Settings > Level check.
 2. Today shows one mission from the 16-week plan. Homework comes first, then press Start.
 3. A focus session gives one problem and one timer. Hints 1-2-3 unlock in order.
    The solution opens after the minimum struggle time.

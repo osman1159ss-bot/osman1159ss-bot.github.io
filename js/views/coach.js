@@ -155,6 +155,8 @@
     const ch = JB.chapter(t.ch);
     return !!(ch && JB.reading && JB.reading.frac && JB.reading.frac(ch) >= 1);
   }
+  /* the accepted level check, or null (then everything below follows the book's plan unchanged) */
+  const placed = () => (JB.placement ? JB.placement.active() : null);
   function chapterTechs(chId, half) {
     const all = (meta().techniques || []).filter((t) => t.ch === chId);
     if (!half) return all;
@@ -165,13 +167,16 @@
   function pickProblems(f, n = 1) {
     const out = [];
     const list = meta().problems;
+    const pl = f.anyLevel ? null : placed();
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       if (f.kinds && !f.kinds.includes(p.kind)) continue;
       if (f.chs && !f.chs.includes(p.ch)) continue;
       if (f.area && p.area !== f.area) continue;
       if (f.years && !(p.year >= f.years[0] && p.year <= f.years[1])) continue;
-      if (f.levels && (levelNum(p) < f.levels[0] || levelNum(p) > f.levels[1])) continue;
+      const least = pl && (p.kind === 'practice' || p.kind === 'example') ? pl.floor(p.ch) : 1; /* below the student's level */
+      if (levelNum(p) < least) continue;
+      if (f.levels && (levelNum(p) < f.levels[0] || levelNum(p) > Math.max(f.levels[1], least))) continue;
       if (f.minDiff && (p.diff || 0) < f.minDiff) continue;
       if (f.exclude && f.exclude.has(p.id)) continue;
       const s = status(p.id);
@@ -226,7 +231,10 @@
       if (l.area && (l.diff || 0) >= 3) { const h = (hard[l.area] = hard[l.area] || { n: 0, s: 0 }); h.n++; h.s += v >= 0.99 ? 1 : v >= 0.5 ? 0.5 : 0; }
     }
     const areaM = AREAS.map((a) => ({ a, m: mastery(by.area[a]), n: by.area[a] ? by.area[a].n : 0 }));
-    const ranked = areaM.slice().sort((x, y) => (x.n ? x.m : 0.25) - (y.n ? y.m : 0.25) || x.n - y.n);
+    /* before there is enough work to judge by, the level check says which area is weaker */
+    const pl = placed();
+    const rank = (x) => { if (!pl) return x.n ? x.m : 0.25; const b = by.area[x.a] || { w: 0, sw: 0 }; return (b.sw + K_SMOOTH * [0.1, 0.3, 0.5, 0.7][pl.level(x.a)]) / (b.w + K_SMOOTH); };
+    const ranked = areaM.slice().sort((x, y) => rank(x) - rank(y) || x.n - y.n);
     return { n, by, hard, durs, hints, areaM, weakAreas: ranked.map((x) => x.a), enough: n >= 6 };
   }
   C.analytics = analytics;
@@ -296,6 +304,7 @@
     const toGo = daysToJbmo();
     const exclude = checkpointExclusions();
     const an = analytics();
+    const pl = placed();
     const base = { day, week: w, phase, phaseName: PHASE[phase].name, beyond, weekend, longDay, dayName: WEEKDAY[calDow], target: wd.target || '', items: [], kind: 'session', preset: 50 };
 
     if (toGo >= 0 && toGo <= 2) {
@@ -312,12 +321,15 @@
 
     /* weekend: checkpoint paper or mock exam */
     if (weekend) {
-      const cp = wd.checkpoint;
-      if (longDay && cp && !checkpointState(cp).taken) {
+      /* after a level check that jumps ahead, the first long day is a real paper: short answers cannot show how well proofs are written */
+      const since = pl && pl.week ? JB.daysBetween(pl.at, day) : 0;
+      const skippedCp = since >= 1 && since <= 7 && !beyond ? Object.keys(CHECKPOINTS).filter((k) => CHECKPOINTS[k].week < w).pop() : null;
+      const cp = wd.checkpoint || skippedCp;
+      if (longDay && cp && !checkpointState(cp).taken && !(pl && pl.week && since === 0)) { /* not on the day of the check itself */
         const c = CHECKPOINTS[cp];
         return Object.assign(base, {
           kind: 'exam', preset: 270, title: `Checkpoint ${cp}: JBMO ${c.year}`,
-          why: `End of week ${c.week}. One real paper under exam conditions tells you more than a week of reading. Target: ${c.target}.`,
+          why: `${wd.checkpoint ? `End of week ${c.week}.` : 'Your level check skipped the first weeks; this confirms it.'} One real paper under exam conditions tells you more than a week of reading. Target: ${c.target}.`,
           items: [
             { kind: 'exam', key: 'cp', minutes: 270, href: '#paper-' + c.year, label: `JBMO ${c.year}, under exam conditions`, sub: 'Four and a half hours, no book, no notes, no calculator. Use the plan of Chapter 25.' },
             { kind: 'mark', key: 'cpmark', minutes: 30, href: '#paper-' + c.year, label: 'Mark it honestly, then read the solutions', sub: `Target: ${esc(c.target)}. If you miss it, next week goes to the area that cost most.` },
@@ -352,8 +364,9 @@
 
     /* Phase 1 long weekend day: calm review of the week's examples */
     if (longDay && phase === 1 && !beyond) {
-      const exs = pickProblems({ kinds: ['example'], chs: coveredChapters(w), order: 'book' }, 40).filter((p) => p.ch && chList.concat(coveredChapters(w)).includes(p.ch));
-      const mine = exs.filter((p) => chList.includes(p.ch));
+      const exs = pickProblems({ kinds: ['example'], chs: coveredChapters(w), order: 'book' }, 9999).filter((p) => p.ch && chList.concat(coveredChapters(w)).includes(p.ch));
+      const fresh = pl ? chList.filter((c) => !pl.known(c)) : chList;
+      const mine = exs.filter((p) => (fresh.length ? fresh : chList).includes(p.ch));
       const pickEx = (mine.length ? mine : exs).slice(0, 2);
       items.push(warmItem(dp, w, day, chList));
       pickEx.forEach((p) => items.push(Object.assign(probItem('example', p, 40, 'Redo it yourself before rereading the solution'), {})));
@@ -362,7 +375,7 @@
       return Object.assign(base, { kind: 'review', title: 'Calm review', why: 'Weekend in Phase 1: redo the worked examples you could not solve during the week, then reread the error log.', items, primary, preset: 50 });
     }
 
-    const weakArea = an.enough ? an.weakAreas[0] : null;
+    const weakArea = an.enough || pl ? an.weakAreas[0] : null;
     if (w >= 11 || beyond) {
       /* past papers, shortlists, Level 3 */
       const texts = (wd.items || []).map((it) => it.text).join(' · ');
@@ -404,21 +417,32 @@
     }
 
     /* weeks 1-10: the book's two-hour session */
-    const todayIt = chItems.length ? chItems[(planDay - 1) % chItems.length] : null;
+    const newItems = pl ? chItems.filter((it) => !pl.known(it.ch)) : chItems; /* chapters the level check did not pass */
+    const learn = newItems.length ? newItems : chItems;
+    const todayIt = learn.length ? learn[(planDay - 1) % learn.length] : null;
     const todayCh = todayIt ? todayIt.ch : 'ch01';
     const half = todayIt && /first half/.test(todayIt.text) ? 1 : todayIt && /second half/.test(todayIt.text) ? 2 : 0;
     items.push(warmItem(dp, w, day, chList));
 
-    const readIt = (wd.items || []).find((it) => /^read /.test(it.text) && it.ch);
+    let readIt = (wd.items || []).find((it) => /^read /.test(it.text) && it.ch);
+    if (!readIt && pl && pl.week === w && w > 3) readIt = { ch: 'ch24', text: 'read 24 Writing Proofs' }; /* week 3 was skipped, its proof chapter is not */
     const readCh = readIt && JB.chapter(readIt.ch);
     const readOpen = readCh && !(JB.reading && JB.reading.frac && JB.reading.frac(readCh) >= 1) && !(cs().ticks || {})['read:' + readIt.ch];
     if (readOpen && planDay >= 4) {
       items.push({ kind: 'read', key: 'read:' + readIt.ch, ch: readIt.ch, minutes: dp.newMat, href: chHash(readIt.ch), label: `Read ${esc(chShort(readIt.ch))}`, sub: 'This week’s reading chapter. Slowly, with a pencil.' });
     } else {
-      let t = chapterTechs(todayCh, half).find((x) => !techIsDone(x));
-      if (!t) for (const c of chList) { t = chapterTechs(c).find((x) => !techIsDone(x)); if (t) break; }
+      const open = (c, h) => chapterTechs(c, h).find((x) => !techIsDone(x));
+      let t = null, why = '';
+      if (pl) {
+        /* a chapter missed in the check comes back twice a week; when the whole week is already known, use it for what is not */
+        const free = !newItems.length;
+        if (free || planDay === 2 || planDay === 5) for (const c of pl.catchUp) { if (!chList.includes(c)) t = open(c); if (t) { why = 'Catch-up: a question of this chapter went wrong in your level check. '; break; } }
+        if (!t && free) for (const c of coveredChapters(16)) { if (!pl.known(c)) t = open(c); if (t) { why = 'You already know this week’s chapters, so today goes to a chapter that is new for you. '; break; } }
+      }
+      if (!t && !(pl && pl.known(todayCh))) t = open(todayCh, half);
+      if (!t) for (const c of chList) { if (pl && pl.known(c)) continue; t = open(c); if (t) break; }
       if (t) {
-        items.push({ kind: 'tech', key: 'tech:' + t.id, techId: t.id, ch: t.ch, anchor: t.anchor, minutes: dp.newMat, href: chHash(t.ch, t.anchor), label: `${esc(t.num)} · ${texify(t.title)}`, sub: 'Read the technique box, do its drill, then try the worked example for 15–20 minutes before its solution.' });
+        items.push({ kind: 'tech', key: 'tech:' + t.id, techId: t.id, ch: t.ch, anchor: t.anchor, minutes: dp.newMat, href: chHash(t.ch, t.anchor), label: `${esc(t.num)} · ${texify(t.title)}`, sub: why + 'Read the technique box, do its drill, then try the worked example for 15–20 minutes before its solution.' });
       } else {
         const ex = pickProblems({ kinds: ['example'], chs: chList.length ? chList : [todayCh], order: 'book' }, 1)[0];
         if (ex) items.push(probItem('example', ex, dp.newMat, 'Try it yourself for 20 minutes before reading the solution'));
@@ -433,9 +457,14 @@
       p = pickProblems({ kinds: ['practice'], chs, levels: [2, 3], exclude }, 1)[0];
       if (p) note = `Weakest area (${JB.AREAS[weakArea]}): the book’s extra weekly session`;
     }
+    if (!p && pl && (planDay === 2 || planDay === 5)) { /* keep a passed chapter sharp with its hard problems */
+      p = pickProblems({ kinds: ['practice'], chs: chList.filter(pl.known), levels: [3, 3], exclude }, 1)[0];
+      if (p) note = `Level 3 · you passed ${chShort(p.ch)} in the level check, so only its hard problems`;
+    }
     if (!p) p = pickProblems({ kinds: ['practice'], chs: [todayCh], levels, exclude }, 1)[0];
     if (!p) p = pickProblems({ kinds: ['practice'], chs: chList, levels, exclude }, 1)[0];
     if (!p) p = pickProblems({ kinds: ['practice'], chs: coveredChapters(w), levels: [levels[0], 3], exclude }, 1)[0];
+    if (!p && pl) p = pickProblems({ kinds: ['practice'], chs: coveredChapters(w), exclude, anyLevel: true }, 1)[0];
     if (p) { items.push(probItem('problem', p, dp.problem, note || `${p.level ? p.level.split('·')[0].trim() : 'Practice'} · write it as if for a marker`)); primary = p.id; }
     items.push(logItem(dp, weekend && !longDay));
     title = JB.chapter(todayCh) ? JB.chapter(todayCh).title : 'Today';
@@ -460,7 +489,7 @@
 
   C.nextMission = function (opts = {}) {
     const day = opts.day || JB.today();
-    const key = [day, JB.plan.start() || '', dayPlan().weekend, jbmoDate(), JB.version, 3].join('|');
+    const key = [day, JB.plan.start() || '', dayPlan().weekend, jbmoDate(), JB.version, 4].join('|');
     const s = cs();
     if (!opts.fresh && s.mission && s.mission.key === key && s.mission.data) return decorate(JSON.parse(JSON.stringify(s.mission.data)));
     let m;
@@ -545,6 +574,8 @@
     return `<ol class="co-tl">${rows.map((r) => `<li class="co-tl-r k-${r.kind}${r.a === olyStart && r.kind !== 'rest' ? ' co-tl-start' : ''}"><span class="co-tl-t">${fmtClock(r.a)}${r.b != null ? '–' + fmtClock(r.b) : ''}</span><span class="co-tl-d"></span><span class="co-tl-w">${esc(r.what)}</span></li>`).join('')}</ol>
       <p class="co-tl-note muted small">${m.weekend ? 'Weekend day.' : 'School day.'} Times come from your day plan; change them in <a href="#prefs~day-plan">Settings</a>.</p>`;
   }
+  /* rendering again in place: start from a new element, so the old listeners go with the old one */
+  const fresh = (el) => { const d = document.createElement('div'); el.replaceWith(d); return d; };
   function renderHome(el) {
     const p = JB.profile.get();
     if (!p.why && !p.onboarded) return renderOnboarding(el);
@@ -555,6 +586,7 @@
       ${topPills()}
       ${p.why ? `<p class="co-why"><span class="co-why-l">Why I’m doing this</span>${esc(p.why)}</p>` : ''}
       ${lineHtml(JB.today())}
+      ${JB.placement ? JB.placement.homeCard() : ''}
       ${missionCard(m)}
       <details class="co-day card-flat"${cs().dayOpen ? ' open' : ''}><summary><span>${JB.icon('clock')} Today’s plan</span><span class="muted small">${m.weekend ? 'weekend' : 'after school'}</span></summary>${timeline(m)}</details>
       ${parked ? `<p class="co-parked"><a href="#me~parking">${JB.icon('note')} ${plural(parked, 'parked thought')} waiting in Progress</a></p>` : ''}
@@ -564,6 +596,7 @@
     const day = $('.co-day', el);
     day.addEventListener('toggle', () => csUpdate((s) => { s.dayOpen = day.open; }));
     el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-lv-later]')) { JB.placement.update((s) => { s.dismissed = true; }); const c = $('.lv-card', el); if (c) c.remove(); JB.ui.note('You can take it any time from Settings.'); return; }
       const tick = e.target.closest('.co-tick');
       if (tick) {
         const li = tick.closest('.co-item'); const on = tick.getAttribute('aria-pressed') !== 'true';
@@ -573,7 +606,7 @@
         const n = $$('.co-item.done', el).length;
         setRing($('.co-m-ring', el), n / m.items.length);
         $('.co-m-prog span', el).textContent = n + '/' + m.items.length;
-        if (n === m.items.length) { JB.fx.chime(); renderHome(el); }
+        if (n === m.items.length) { JB.fx.chime(); renderHome(fresh(el)); }
         return;
       }
       if (e.target.closest('[data-start]')) C.startFocus({ problemId: m.primary, presetMin: m.preset });
@@ -584,7 +617,7 @@
   /* first launch: three gentle steps inside the page */
   function renderOnboarding(el) {
     JB.shell.title('Welcome');
-    const st = { step: 1, why: '', date: JB.profile.get().jbmoDate || defaultJbmo(), mode: 'today', week: 1 };
+    const st = { step: 1, why: '', date: JB.profile.get().jbmoDate || defaultJbmo(), mode: JB.placement ? 'level' : 'today', week: 1 };
     const draw = () => {
       const weeks = Math.floor(JB.daysBetween(JB.today(), st.date) / 7);
       const body = st.step === 1 ? `
@@ -602,11 +635,12 @@
           <h1>Where do you start?</h1>
           <p class="co-ob-p">The plan has sixteen weeks of about two hours a day, in three phases: learn, consolidate, exam.</p>
           <div class="co-ob-choice" role="radiogroup">
-            <button type="button" role="radio" class="co-opt${st.mode === 'today' ? ' on' : ''}" aria-checked="${st.mode === 'today'}" data-mode="today"><b>Week 1 starts today</b><span>Inequalities and divisibility first.</span></button>
+            ${JB.placement ? `<button type="button" role="radio" class="co-opt${st.mode === 'level' ? ' on' : ''}" aria-checked="${st.mode === 'level'}" data-mode="level"><b>Find my level first</b><span>A short check in each area, 8 to 32 questions. The plan then skips what you already know.</span></button>` : ''}
+            <button type="button" role="radio" class="co-opt${st.mode === 'today' ? ' on' : ''}" aria-checked="${st.mode === 'today'}" data-mode="today"><b>Start at week 1 today</b><span>Inequalities and divisibility first.</span></button>
             <button type="button" role="radio" class="co-opt${st.mode === 'later' ? ' on' : ''}" aria-checked="${st.mode === 'later'}" data-mode="later"><b>I am already in week <select id="ob-week" aria-label="Current week">${Array.from({ length: 16 }, (_, i) => `<option${st.week === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></b><span>Week ${st.week}: ${esc(((JB.plan.weekData(st.week) || {}).items || []).map((x) => x.text).join(', '))}</span></button>
           </div>
           <p class="co-ob-note">${weeks > 16 ? `You have about ${weeks} weeks: more than the sixteen the plan needs. The extra weeks become reserve weeks with mocks 18–30 and Level 3 problems (Chapter 26, “More time”).` : weeks > 0 ? `You have about ${weeks} weeks. ${weeks < 12 ? 'Chapter 26 suggests drills, worked examples and Level 2 only in Phase 1, then mocks.' : 'That fits the plan.'}` : ''}</p>
-          <div class="co-ob-a"><button class="btn btn-ghost" data-back>Back</button><button class="btn btn-primary btn-lg" data-done>Begin</button></div>`;
+          <div class="co-ob-a"><button class="btn btn-ghost" data-back>Back</button><button class="btn btn-primary btn-lg" data-done>${st.mode === 'level' ? 'Find my level' : 'Begin'}</button></div>`;
       el.innerHTML = `<div class="page co-ob">
         <div class="co-ob-brand"><span class="co-ob-mark">40<i>/</i>40</span><span class="muted small">Forty out of Forty</span></div>
         <div class="co-ob-steps" aria-label="Step ${st.step} of 3">${[1, 2, 3].map((i) => `<i class="${i <= st.step ? 'on' : ''}"></i>`).join('')}</div>
@@ -629,6 +663,7 @@
         JB.profile.set({ why: st.why.trim(), jbmoDate: st.date, jbmoExact: !!st.dateSet, startDate: start, onboarded: true });
         C.resetMission();
         el.onclick = null;
+        if (st.mode === 'level') return JB.go('level');
         renderHome(el);
         window.scrollTo(0, 0);
       }
@@ -1175,9 +1210,11 @@
     const ms = milestones();
     const recent = ms.filter((m) => m.on && JB.daysBetween(m.on, JB.today()) <= 3).pop();
     const at = areaTargets(w);
+    const pl = placed(), skipTo = pl && pl.week && JB.plan.start() === JB.addDays(pl.at, -7 * (pl.week - 1)) ? pl.week : 0;
     const runs = finishedRuns();
     const weekRow = (x) => {
       const st = idx >= x.week * 7 ? 'past' : x.week === w && idx >= 0 ? 'now' : 'future';
+      const skipped = x.week < skipTo;
       const d0 = JB.addDays(start, 7 * (x.week - 1));
       const chips = [];
       if (x.mocks && x.mocks.length) chips.push(...x.mocks.map((n) => `<a class="co-chip${mockDone(n) ? ' ok' : ''}" href="#mock-${n}">${mockDone(n) ? JB.icon('check') : JB.icon('exam')}Mock ${n}</a>`));
@@ -1190,12 +1227,12 @@
         const f = JB.reading && JB.reading.frac ? JB.reading.frac(c) : 0;
         const pr = c.area ? meta().problems.filter((p) => p.kind === 'practice' && p.ch === c.id) : [];
         const sv = pr.filter((p) => status(p.id) === 'solved').length;
-        return `<li class="co-wk-ch"><span class="co-wk-chn" title="${Math.round(f * 100)}% read">${JB.ui.ring(f, 28, 3)}</span><span><a href="${chHash(c.id)}">${esc(it.text)}</a>${pr.length ? `<span class="muted small"> · ${sv} of ${pr.length} practice problems solved</span>` : ''}</span></li>`;
+        return `<li class="co-wk-ch"><span class="co-wk-chn" title="${Math.round(f * 100)}% read">${JB.ui.ring(f, 28, 3)}</span><span><a href="${chHash(c.id)}">${esc(it.text)}</a>${pr.length ? `<span class="muted small"> · ${sv} of ${pr.length} practice problems solved</span>` : ''}${pl && pl.known(c.id) ? ' <span class="lv-tag">passed in your level check</span>' : pl && pl.catchUp.includes(c.id) ? ' <span class="lv-tag lv-tag-w">catch-up</span>' : ''}</span></li>`;
       }).join('');
       return `<div class="co-wk is-${st} ph${x.phase}${x.week % 2 ? '' : ' alt'}" id="week-${x.week}">
-        <span class="co-wk-node" aria-hidden="true">${st === 'past' ? JB.icon('check') : x.week}</span>
+        <span class="co-wk-node" aria-hidden="true">${st === 'past' && !skipped ? JB.icon('check') : x.week}</span>
         <details class="co-wk-b"${st === 'now' ? ' open' : ''}>
-          <summary><span class="co-wk-t"><b>Week ${x.week}</b><span class="muted small">${esc(JB.fmtDate(d0))} – ${esc(JB.fmtDate(JB.addDays(d0, 6)))}${st === 'now' ? ' · this week' : ''}</span></span>
+          <summary><span class="co-wk-t"><b>Week ${x.week}</b><span class="muted small">${skipped ? 'skipped by your level check' : `${esc(JB.fmtDate(d0))} – ${esc(JB.fmtDate(JB.addDays(d0, 6)))}${st === 'now' ? ' · this week' : ''}`}</span></span>
             <span class="co-wk-chs">${chs}</span>${chips.length ? `<span class="co-chips">${chips.join('')}</span>` : ''}</summary>
           <div class="co-wk-x">
             <ul class="co-wk-list">${detail}</ul>
@@ -1212,7 +1249,7 @@
     for (const x of sched) { if (x.phase !== lastPh) { rows.push(phaseHead(x.phase)); lastPh = x.phase; } rows.push(weekRow(x)); }
     const totalFrac = JB.clamp(idx / 112, 0, 1);
     el.innerHTML = `<div class="page co-plan">
-      <div class="page-head"><div class="eyebrow">The plan</div><h1>Road to 40/40</h1><p>Sixteen weeks, three phases, about two hours a day. The road fills as the days pass; the rings fill only with real work.</p></div>
+      <div class="page-head"><div class="eyebrow">The plan</div><h1>Road to 40/40</h1><p>Sixteen weeks, three phases, about two hours a day. The road fills as the days pass; the rings fill only with real work.</p>${JB.placement ? `<p><a class="btn btn-sm" href="#level">${JB.icon('steps')}<span>${JB.placement.has() ? 'Your level' : 'Find your level'}</span></a></p>` : ''}</div>
       ${recent ? `<p class="co-calm rise">${JB.icon('check')}<span><b>${esc(recent.title)}.</b> ${esc(recent.done)}</span></p>` : ''}
       <div class="co-plan-sum">
         <div class="co-sum-card"><div class="co-sum-ring">${ringSvg(64, 6, 'co-sum-r')}<b>${idx < 0 ? 0 : Math.min(16, w)}</b></div><div><span class="co-sum-l">${idx >= 112 ? 'Plan complete · reserve weeks' : `Week ${w} of 16`}</span><span class="co-sum-v">Phase ${wd.phase}: ${PHASE[wd.phase].name}</span></div></div>
@@ -1521,7 +1558,8 @@
         <label class="field"><span class="label">JBMO date</span><input type="date" data-prof="jbmoDate" value="${esc(jbmoDate())}"></label>
         <p class="muted small co-set-n">${p.jbmoExact ? `${plural(daysToJbmo(), 'day')} to go.` : 'The 2027 date is not announced yet; late June is the default. Set your exact date when it is published.'}</p>
         <label class="field"><span class="label">Week 1 started on</span><input type="date" data-prof="startDate" value="${esc(JB.plan.start() || JB.today())}"></label>
-        <p class="muted small co-set-n">That makes today week ${JB.plan.week()} of 16${planIdx() >= 112 ? ' (the plan is complete; you are in reserve weeks)' : ''}.</p></section>
+        <p class="muted small co-set-n">That makes today week ${JB.plan.week()} of 16${planIdx() >= 112 ? ' (the plan is complete; you are in reserve weeks)' : ''}.</p>
+        ${JB.placement ? `<div class="co-set-row"><span>Level check</span><a class="btn btn-sm" href="#level">${JB.placement.has() ? 'See or change your level' : 'Find your level'}</a></div>` : ''}</section>
 
       <section class="co-set-s card"><h2>Appearance</h2>
         <div class="co-set-row"><span>Theme</span>${JB.ui.seg('theme', [{ value: 'auto', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], s.theme || 'auto')}</div>
@@ -1571,7 +1609,7 @@
       const patch = { [k]: v };
       if (k === 'jbmoDate') patch.jbmoExact = true;
       JB.profile.set(patch);
-      if (k !== 'why') { C.resetMission(); renderSettings(el); }
+      if (k !== 'why') { C.resetMission(); renderSettings(fresh(el)); }
       saved();
     }));
     $$('[data-dp]', el).forEach((i) => i.addEventListener('change', () => {
@@ -1636,7 +1674,7 @@
       if (!JB.profile.get().startDate) JB.profile.set({ startDate: JB.today() });
       JB.applySettings(); C.resetMission();
       JB.ui.note('Progress imported');
-      renderSettings(el);
+      el = fresh(el); renderSettings(el);
       const m2 = $('.co-x-msg', el); if (m2) m2.textContent = `Imported (${v}). ${plural(solved, 'solved problem')} in the file.`;
     } catch (e) { msg.textContent = 'Import failed: ' + e.message; }
   }

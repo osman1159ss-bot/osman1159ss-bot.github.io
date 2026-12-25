@@ -374,9 +374,12 @@
     const view = JB.$('#view');
     JB.emit('beforeroute', JB.current);
     JB.shell.reset(r.opts);
-    view.innerHTML = '<div class="loading" role="status"><span></span></div>';
+    /* a new element for every visit: listeners of the page before must not act on this one */
+    const page = document.createElement('div');
+    page.innerHTML = '<div class="loading" role="status"><span></span></div>';
+    view.replaceChildren(page);
     try {
-      await r.handler(view, param, anchor || '');
+      await r.handler(page, param, anchor || '');
       if (!anchor && prevName !== '' ) window.scrollTo(0, 0);
       if (anchor) { await JB.sleep(30); const t = document.getElementById(anchor); if (t) t.scrollIntoView({ block: 'start' }); }
     } catch (e) {
@@ -389,7 +392,7 @@
 
   /* ------------------------------------------------------------ shell (nav, top bar, focus mode) */
   const NAV = [
-    { id: 'home', label: 'Today', icon: 'today', match: ['home', 'focus', 'plan'] },
+    { id: 'home', label: 'Today', icon: 'today', match: ['home', 'focus', 'plan', 'level'] },
     { id: 'train', label: 'Train', icon: 'train', match: ['train', 'bank', 'p-', 'mocks', 'mock-', 'papers', 'paper-', 'review', 'cards', 'quiz', 'puzzles', 'puzzle-', 'tech', 't-', 'walk-'] },
     { id: 'read', label: 'Read', icon: 'read', match: ['read', 'ch-', 'cheats', 'cheat-', 'glossary', 'index', 'search'] },
     { id: 'labs', label: 'Labs', icon: 'labs', match: ['labs', 'lab-'] },
