@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="بحث: يلقى الكلمة العربية مهما انكتبت" data-title-en="Search that finds Arabic however it is spelled">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحث: يلقى الكلمة العربية مهما انكتبت</title>
+<meta name="description" content="مكتبة مجانية لبحث عربي يتجاهل الهمزات والتشكيل، وروابط تحافظ على العنوان العربي. Arabic search and URL slugs for site developers.">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+input[type=search], input[type=text] { width: 100%; }
+.pair .out { max-height: 330px; overflow-y: auto; }
+h3 code { direction: ltr; unicode-bidi: isolate; font-weight: 400; font-size: 15px; }
+#plain { border-color: var(--bad); }
+#smart { border-color: var(--accent); }
+mark { background: none; color: inherit; box-shadow: inset 0 -.45em 0 color-mix(in srgb, var(--mark) 45%, transparent); }
+.slug { min-height: 0; }
+.slugs h3 { font-size: 18px; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">خلّ البحث في موقعك يلقى «أحمد» لما أحد يكتب «احمد»</span><span lang="en">Let your site's search find «أحمد» when someone types «احمد»</span></h1>
+<p class="lead"><span lang="ar">البحث العادي يعتبر «مدرسه» و«مدرسة» كلمتين مختلفتين، والتشكيل يخرّب المطابقة. هذي مكتبة صغيرة لمطوّري المواقع تحل المشكلة وتحدّد مكان الكلمة في النص الأصلي. جرّبها على ٤٠ عنوان.</span><span lang="en">Ordinary search treats «مدرسه» and «مدرسة» as different words, and vowel marks break the match. This small library for site developers fixes that and gives the position of each match in the original text. Try it on 40 titles.</span></p>
+
+<label for="q"><span lang="ar">ابحث في العناوين</span><span lang="en">Search the titles</span></label>
+<input type="search" id="q" dir="auto" autocomplete="off" spellcheck="false">
+<div class="samples" id="samples"></div>
+
+<div class="pair">
+  <div><h3><span lang="ar">بحث عادي <code>includes()</code>:</span><span lang="en">Plain <code>includes()</code>:</span> <span id="plainCount"></span></h3><div class="out" id="plain" tabindex="0"></div></div>
+  <div><h3><span lang="ar">مع المكتبة:</span><span lang="en">With the library:</span> <span id="smartCount" role="status"></span></h3><div class="out" id="smart" tabindex="0"></div></div>
+</div>
+
+<h2><span lang="ar">حطها في موقعك</span><span lang="en">Put it on your site</span></h2>
+<p><span lang="ar">ملف واحد بدون أي مكتبات ثانية. نزّل <a href="arsearch.js" download>arsearch.js</a> وحطه جنب صفحتك. يشتغل في المتصفح وفي Node.</span><span lang="en">One file with no dependencies. Download <a href="arsearch.js" download>arsearch.js</a> and put it next to your page. It works in browsers and in Node.</span></p>
+<pre class="cmd" id="code">&lt;script src="arsearch.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const books = [{ title: 'رحلات أَحْمَد' }, { title: 'المدرسة القديمة' }];
+
+for (const { item, ranges } of ArSearch.search(books, 'احمد', { key: 'title' })) {
+  const row = document.createElement('p');
+  let at = 0;
+  for (const [start, end] of ranges) {
+    const mark = document.createElement('mark');
+    mark.textContent = item.title.slice(start, end);
+    row.append(item.title.slice(at, start), mark);
+    at = end;
+  }
+  row.append(item.title.slice(at));
+  document.body.append(row);
+}
+&lt;/script&gt;</pre>
+<div class="actions">
+  <button type="button" class="primary" id="copy"><span lang="ar">انسخ الكود</span><span lang="en">Copy the code</span></button>
+  <span id="status" role="status"></span>
+</div>
+
+<h2><span lang="ar">لو عناوينك في قاعدة بيانات</span><span lang="en">If your titles are in a database</span></h2>
+<p><span lang="ar">الأفضل تحفظ <code>ArSearch.normalize(title)</code> في عمود ثاني وتبحث فيه. وإذا ما تقدر تضيف عمود، <code>sqlExpression</code> يعطيك نفس التحويل داخل الاستعلام لـ PostgreSQL وSQLite.</span><span lang="en">The best way is to save <code>ArSearch.normalize(title)</code> in a second column and search that. If you can't add a column, <code>sqlExpression</code> does the same conversion inside the query, for PostgreSQL and SQLite.</span></p>
+<pre class="cmd">const title = ArSearch.sqlExpression('title', 'postgres');
+db.query(`SELECT * FROM posts WHERE strpos(${title}, $1) &gt; 0`, [ArSearch.normalize(query)]);
+
+// SQLite: use 'sqlite', and instr(${title}, ?) &gt; 0</pre>
+
+<h2><span lang="ar">رابط يحافظ على العنوان العربي</span><span lang="en">A link that keeps the Arabic title</span></h2>
+<p><span lang="ar">بعض المكتبات تحذف كل حرف عربي وتترك الرابط فاضي. اكتب عنوان وشف الرابط بالعربي وبالحروف الإنجليزية.</span><span lang="en">Some libraries delete every Arabic letter and leave the link empty. Type a title and see its link in Arabic and in Latin letters.</span></p>
+<label for="title"><span lang="ar">العنوان</span><span lang="en">Title</span></label>
+<input type="text" id="title" dir="auto" autocomplete="off" spellcheck="false">
+<div class="slugs">
+<h3><span lang="ar">بالعربي:</span><span lang="en">Arabic:</span> <code>slug(title)</code></h3>
+<div class="out slug" id="slugAr" dir="auto"></div>
+<h3><span lang="ar">بالإنجليزي:</span><span lang="en">Latin:</span> <code>slug(title, { latin: true })</code></h3>
+<div class="out slug" id="slugLatin" dir="ltr"></div>
+</div>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">يحتاج Node فقط. يطبع الأسطر اللي فيها الكلمة مع أرقامها.</span><span lang="en">It only needs Node. It prints the matching lines with their line numbers.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/search/arsearch.js
+node arsearch.js "احمد" file.txt
+node arsearch.js --slug "عنوان المقال"
+node arsearch.js --slug "عنوان المقال" --latin</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">ما يعرف معاني الكلمات ولا جمعها. «كتاب» ما تلقى «كتب»، والأخطاء الإملائية ما تنلقى.</span><span lang="en">It doesn't know meanings or plurals: «كتاب» won't find «كتب». It doesn't fix typos either.</span></li>
+  <li><span lang="ar">بعض الكلمات المختلفة تصير وحدة، مثل «على» و«علي». الهمزة المفردة تبقى، عشان «ماء» ما تصير «ما».</span><span lang="en">Some different words become the same, such as «على» and «علي». A standalone hamza is kept, so «ماء» doesn't turn into «ما».</span></li>
+  <li><span lang="ar">يتجاهل «ال» والواو والباء واللام والكاف والفاء في أول الكلمة بقاعدة بسيطة بدون قاموس، فممكن يغلط أحياناً في الترتيب. بحث «رقة» يحسب «ورقة» كلمة كاملة.</span><span lang="en">It looks past ال، و، ب، ل، ك، ف at the start of a word with a simple rule and no dictionary, so the ranking is sometimes wrong. A search for «رقة» counts «ورقة» as a whole word.</span></li>
+  <li><span lang="ar">يوحّد الحروف العربية والفارسية فقط. حروف الأردو والكردي الخاصة أغلبها يبقى مثل ما هو.</span><span lang="en">Only Arabic and Persian letter variants are matched. Letters special to Urdu and Kurdish are mostly left as they are.</span></li>
+  <li><span lang="ar">الرابط ممكن يتكرر لعنوانين متشابهين، فأضف له رقم من عندك. والرابط بالحروف الإنجليزية بدون حركات: «مدرسة» تصير <code>mdrsa</code>.</span><span lang="en">Two similar titles can get the same link, so add your own number to it. Latin links have no short vowels: «مدرسة» becomes <code>mdrsa</code>.</span></li>
+  <li><span lang="ar">الاستعلام داخل قاعدة البيانات ما يحوّل الحروف الملتصقة المنسوخة من بعض ملفات PDF مثل «ﻻ»، ولا علامات اللاتيني مثل é. جرّبناه على PostgreSQL 16 وSQLite 3.33 إلى 3.55.</span><span lang="en">The database expression doesn't convert the joined letters some PDFs produce, such as «ﻻ», or accents such as é. We tested it on PostgreSQL 16 and SQLite 3.33 to 3.55.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، ونصك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your text is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">المشكلة معروفة</span><span lang="en">A known problem</span></h2>
+<p><span lang="ar">طلب ناس بحث يفهم العربي في <a href="https://meta.discourse.org/t/arabic-search-normalization-missing-support-for-hamza-variants-ya-kaf-forms-and-orthographic-equivalence/384253">Discourse</a> و<a href="https://forum.obsidian.md/t/support-for-ignoring-arabic-diacritics-in-search/121962">Obsidian</a>. وفي <a href="https://github.com/apache/answer/pull/1526">Apache Answer</a> كانت روابط الأسئلة العربية كلها تنتهي بكلمة topic إلى أن أضافوا الحل.</span><span lang="en">People have asked for search that understands Arabic in <a href="https://meta.discourse.org/t/arabic-search-normalization-missing-support-for-hamza-variants-ya-kaf-forms-and-orthographic-equivalence/384253">Discourse</a> and <a href="https://forum.obsidian.md/t/support-for-ignoring-arabic-diacritics-in-search/121962">Obsidian</a>. In <a href="https://github.com/apache/answer/pull/1526">Apache Answer</a>, links to Arabic questions all ended in the word "topic" until a fix was added.</span></p>
+</main>
+
+<script src="../tools/ui.js"></script>
+<script src="arsearch.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TITLES = [
+    'ديوان أحمد شوقي', 'رِحْلَةُ أَحْمَدَ بْنِ فَضْلان', 'المدرسة القديمة في الأحساء', 'مَدْرَسَةُ الطُّيُور', 'مدارس بغداد وأسواقها', 'كِتَابُ الحَيَوَان', 'كتاب المناظر لابن الهيثم',
+    'القانون في الطب', 'مبادئ الكيمياء العضوية', 'عِلْمُ الأَحْيَاءِ لِلْمُبْتَدِئِين', 'الفيزياء بالأمثلة', 'أساسيات الرياضيات', 'مدخل إلى الإحصاء', 'أطلس النجوم والمجرّات', 'تاريخ علم الفلك',
+    'لغة Python للمبتدئين', 'الماء وأسراره', 'البيئة والمُناخ', 'طيور الجزيرة العربية', 'أسماك البحر الأحمر', 'الرياض: دليل الزائر', 'جدّة التاريخية', 'أبها وجبال عسير', 'الإسكندرية ومكتبتها',
+    'القَاهِرَةُ فِي مِئَةِ صُورَة', 'مسقط والساحل العُماني', 'إسطنبول بين قارتين', 'مرّاكش وأسواقها', 'قرطبة وآثارها', 'أصفهان: مدينة الجسور', 'القَهْوَةُ العَرَبِيَّة', 'قهوة الصباح في صنعاء', 'أطعمة من بلاد الشام',
+    'الأرز بأنواعه', 'التمر والرُّطَب', 'خبز التنّور', 'أكلات سريعة في ٣٠ دقيقة', 'حلويات رمضان', 'الشَّايُ وَطُرُقُ إِعْدَادِه', 'مئة وصفة للمبتدئ',
+  ];
+
+  function row(parent, title, ranges) {
+    const d = document.createElement('div'); d.dir = 'auto';
+    let at = 0;
+    for (const [a, b] of ranges) { const m = document.createElement('mark'); m.textContent = title.slice(a, b); d.append(title.slice(at, a), m); at = b; }
+    d.append(title.slice(at)); parent.append(d);
+  }
+  function plainRanges(title, q) {
+    const out = [];
+    for (let p = q ? title.indexOf(q) : -1; p !== -1; p = title.indexOf(q, p + q.length)) out.push([p, p + q.length]);
+    return out;
+  }
+  function render() {
+    const q = $('q').value, plain = TITLES.filter((t) => t.includes(q)), smart = ArSearch.search(TITLES, q);
+    $('plain').textContent = $('smart').textContent = '';
+    plain.forEach((t) => row($('plain'), t, plainRanges(t, q)));
+    smart.forEach((r) => row($('smart'), r.item, r.ranges));
+    $('plainCount').textContent = plain.length; $('smartCount').textContent = smart.length;
+    for (const id of ['plain', 'smart']) if (!$(id).firstChild) $(id).textContent = UI.t('ما فيه نتائج.', 'No results.');
+  }
+  function slugs() {
+    $('slugAr').textContent = ArSearch.slug($('title').value);
+    $('slugLatin').textContent = ArSearch.slug($('title').value, { latin: true });
+  }
+  for (const s of ['احمد', 'مدرسه', 'القهوه', 'اسواق', 'للمبتدئين', '30']) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+    b.onclick = () => { $('q').value = s; render(); };
+    $('samples').append(b);
+  }
+  $('q').oninput = render;
+  $('title').oninput = slugs;
+  $('copy').onclick = () => UI.copy($('code').textContent);
+  UI.onLang(render);
+  $('q').value = 'احمد'; $('title').value = 'أفضل ١٠ كُتُب في علم الأحياء';
+  render(); slugs();
+})();
+</script>
+</body>
+</html>
