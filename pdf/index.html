@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="صلّح العربي المنسوخ من PDF" data-title-en="Repair Arabic copied from a PDF">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صلّح العربي المنسوخ من PDF</title>
+<meta name="description" content="أداة مجانية ترجّع النص العربي المنسوخ من PDF لترتيبه وحروفه الصحيحة. Repairs reversed Arabic text copied from a PDF.">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+#after { border-color: var(--accent); max-height: 480px; overflow-y: auto; }
+.pair { margin-bottom: 0; }
+.pair textarea { min-height: 260px; height: calc(100% - 42px); }
+.pair .out { height: calc(100% - 42px); }
+.pair label { font-size: 18px; }
+.samples { margin-bottom: 20px; }
+#notes { margin-top: 20px; max-width: none; }
+#notes li { margin-bottom: 6px; }
+#notes .weak { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">انسخ العربي من PDF، ويرجع لك نص سليم</span><span lang="en">Copy Arabic from a PDF and get proper text back</span></h1>
+<p class="lead"><span lang="ar">بعض ملفات PDF يطلع نصها مقلوب أو بحروف ما يلقاها البحث. الصق النص هنا. الأداة تفحص كل سطر لحاله، تصلّح المقلوب، وتقول لك وش اللي دلّها عليه.</span><span lang="en">Text from some PDFs comes out backwards, or in letter shapes that search can't find. Paste it here. Each line is checked on its own, backwards lines are repaired, and you are told what gave them away.</span></p>
+
+<div class="tabs" role="group" aria-label="order">
+  <button type="button" data-order="auto" aria-pressed="true"><span lang="ar">افحص كل سطر</span><span lang="en">Check each line</span></button>
+  <button type="button" data-order="visual" aria-pressed="false"><span lang="ar">كله مقلوب</span><span lang="en">All backwards</span></button>
+  <button type="button" data-order="logical" aria-pressed="false"><span lang="ar">ترتيبه سليم</span><span lang="en">Order is fine</span></button>
+</div>
+<div class="samples" id="samples"></div>
+
+<div class="pair">
+  <div><label for="in"><span lang="ar">النص من PDF</span><span lang="en">Text from the PDF</span></label><textarea id="in" dir="auto" spellcheck="false"></textarea></div>
+  <div><h3><span lang="ar">بعد التصليح</span><span lang="en">Repaired</span></h3><div class="out" id="after" aria-live="polite"></div></div>
+</div>
+<div class="actions">
+  <button type="button" class="primary" id="copy"><span lang="ar">انسخ النص المصلّح</span><span lang="en">Copy the repaired text</span></button>
+  <span id="status" role="status"></span>
+</div>
+<ul id="notes"></ul>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد يحتاج Node فقط. مرّر له ناتج أي برنامج يستخرج النص. الخيار <code>--why</code> يطبع سبب القرار لكل سطر.</span><span lang="en">One file that needs only Node. Feed it the output of any text extractor. <code>--why</code> prints the reason for each line.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/pdf/pdftext.js
+pdf2txt.py book.pdf | node pdftext.js > book.txt
+pdftotext book.pdf - | node pdftext.js --why > book.txt
+node pdftext.js --order visual copied.txt</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">السطر القصير لحاله، مثل كلمة أو كلمتين، ممكن ما يكفي دليل. الأداة تتركه مثل ما هو وتعلّمك. إذا كان مقلوب اختر «كله مقلوب».</span><span lang="en">A short line on its own, such as one or two words, may not carry enough evidence. It is left as it is and you are told. If it is backwards, choose "All backwards".</span></li>
+  <li><span lang="ar">بعض البرامج تبدّل اللام والألف داخل الكلمة، مثل «األوالد». إذا كانت الكلمة صحيحة بالشكلين، مثل «السالم» و«السلام»، تختار الأداة الأشهر أو تتركها. راجعها بعينك.</span><span lang="en">Some programs swap lam and alef inside a word, as in <bdi>األوالد</bdi>. When both spellings are real words, such as <bdi>السالم</bdi> and <bdi>السلام</bdi>, the more common one is chosen or the word is left alone. Check those yourself.</span></li>
+  <li><span lang="ar">راجع مكان الأرقام اللي بجنب كلام إنجليزي. والتاريخ يطلع بالترتيب اللي تشوفه في الملف، فممكن <code>2024-12-25</code> يصير <code>25-12-2024</code>.</span><span lang="en">Check the position of numbers next to English words. Dates keep the order you see in the PDF, so 2024-12-25 may come out as 25-12-2024.</span></li>
+  <li><span lang="ar">ما ترجّع الكلمات اللي بعثرها البرنامج داخل السطر، ولا المسافات الضايعة بين الكلمات.</span><span lang="en">It can't put back words that the extractor scattered around the line, or word gaps that were lost.</span></li>
+  <li><span lang="ar">إذا طلع النص رموز غريبة بدل الحروف، أو كان الملف صور ممسوحة، تحتاج برنامج OCR.</span><span lang="en">If you get odd symbols instead of letters, or the PDF is a scan, you need OCR software instead.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، ونصك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your text is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">ناس بلّغوا عن المشكلة</span><span lang="en">Where people reported it</span></h2>
+<p><span lang="ar">في <a href="https://github.com/mpcabd/python-arabic-reshaper/issues/69">python-arabic-reshaper</a> مع نص مستخرج ببرنامج pdfminer، وفي <a href="https://bugs.kde.org/show_bug.cgi?id=457448">Okular</a> عند النسخ من ملف PDF.</span><span lang="en">In <a href="https://github.com/mpcabd/python-arabic-reshaper/issues/69">python-arabic-reshaper</a>, with text extracted by pdfminer, and in <a href="https://bugs.kde.org/show_bug.cgi?id=457448">Okular</a>, when copying from a PDF.</span></p>
+</main>
+
+<script src="../tools/ui.js"></script>
+<script src="pdftext.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), MAX_NOTES = 100;
+  const SAMPLES = [
+    ['مقلوب', 'Backwards', 'هذا السطر سليم من البداية.\n.ﻦﻴﺋﺪﺘﺒﻤﻠﻟ (3.12 راﺪﺻﻹا) Python ﺔﻐﻟ ﻦﻋ بﺎﺘﻜﻟا اﺬﻫ\nاًﺣﺎﺒﺻ 10:30 ﺔﻋﺎﺴﻟا ﺪﻋﻮﻤﻟاو ،%50 ﻢﺼﺨﻟا\nيناثلا لصفلا'],
+    ['حروف متصلة غلط', 'Joined wrongly', 'ﺓﻳﻼﺗﻼ ﺗﺎﺣﻠﻄﺼﻤﻼ ﻧﻢ ﻟﻜﺐ ﺩﻭﺻﻘﻤﻼ ﺣﻀﻮ'],
+    ['لام وألف مبدّلة', 'Lam and alef swapped', 'رسالة إلى اإلدارة: ال تتأخروا في إرسال الملفات\nاألوالد في اإلجازة اآلن'],
+    ['حروف متباعدة', 'Letters apart', 'ا ل س ل ا م  ع ل ي ك م  و ر ح م ة  ا ل ل ه'],
+  ];
+  let order = 'auto', result = '';
+
+  const q = (words) => words.map((w) => '«\u2068' + w + '\u2069»').join(UI.t(' و', ', '));
+  function reason(r) {
+    const out = [];
+    if (r.order === 'visual') {
+      if (r.by === 'forced') out.push(UI.t('قلبته لأنك اخترت «كله مقلوب».', 'Reversed because you chose "All backwards".'));
+      else if (r.by === 'document') out.push(UI.t('مقلوب مثل باقي النص. دليله لحاله ضعيف.', 'Backwards like the rest of the text. Its own evidence is weak.'));
+      else if (r.by === 'forms' || !r.words.length) out.push(UI.t('كان مقلوب. أشكال الحروف ما تتصل إلا بالعكس.', 'It was backwards. The letter shapes only join the other way round.'));
+      else out.push(UI.t('كان مقلوب. دلّت عليه: ', 'It was backwards. Given away by ') + q(r.words) + '.');
+    }
+    if (r.order === 'unknown') out.push(UI.t('ما فيه دليل كافي على اتجاهه، فتركت ترتيبه. إذا كان مقلوب اختر «كله مقلوب».', 'Not enough evidence of its direction, so the order was left alone. If it is backwards, choose "All backwards".'));
+    if (r.notes.includes('lamalef')) out.push(UI.t('رجّعت اللام قبل الألف في كلمات مثل «الأولاد».', 'Put lam back before alef in words such as «\u2068الأولاد\u2069».'));
+    if (r.notes.includes('joined')) out.push(UI.t('جمعت الحروف المتباعدة.', 'Joined the separated letters.'));
+    if (r.notes.includes('spaced')) out.push(UI.t('الحروف متباعدة وما يبان وين تنتهي الكلمة، فتركته.', 'The letters are apart and nothing shows where words end, so it was left alone.'));
+    if (r.notes.includes('forms') && r.order !== 'visual') out.push(UI.t('حوّلت أشكال الحروف إلى حروف عادية.', 'Turned the letter shapes into normal letters.'));
+    return out.join(' ');
+  }
+
+  function render() {
+    const rows = PdfText.analyze($('in').value, { order }), after = $('after'), notes = $('notes');
+    result = PdfText.fix($('in').value, { order });
+    after.textContent = notes.textContent = '';
+    for (const r of rows) { const d = document.createElement('div'); d.dir = 'auto'; d.textContent = r.output; after.append(d); }
+    const told = rows.filter((r) => r.changed || r.order === 'unknown' || r.notes.includes('spaced'));
+    const item = (text, weak) => { const li = document.createElement('li'); li.textContent = text; if (weak) li.className = 'weak'; notes.append(li); };
+    for (const r of told.slice(0, MAX_NOTES)) item(UI.t('السطر ', 'Line ') + r.line + ': ' + reason(r), !r.changed);
+    if (told.length > MAX_NOTES) item(UI.t('وملاحظات على ' + (told.length - MAX_NOTES) + ' سطر غيرها.', 'And notes on ' + (told.length - MAX_NOTES) + ' more lines.'), true);
+    if (!told.length && rows.some((r) => r.order !== 'none')) item(UI.t('النص سليم، ما تغيّر فيه شي.', 'The text is fine. Nothing was changed.'), true);
+    $('status').textContent = '';
+  }
+
+  $('copy').onclick = () => UI.copy(result);
+  $('in').oninput = render;
+  document.querySelectorAll('[data-order]').forEach((b) => (b.onclick = () => {
+    order = b.dataset.order;
+    document.querySelectorAll('[data-order]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  for (const [ar, en, text] of SAMPLES) {
+    const b = document.createElement('button'); b.type = 'button';
+    for (const [l, t] of [['ar', ar], ['en', en]]) { const s = document.createElement('span'); s.lang = l; s.textContent = t; b.append(s); }
+    b.onclick = () => { $('in').value = text; render(); };
+    $('samples').append(b);
+  }
+  UI.onLang(render);
+  $('in').value = SAMPLES[0][2];
+  render();
+})();
+</script>
+</body>
+</html>
