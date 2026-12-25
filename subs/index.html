@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="صلّح ملف الترجمة العربي" data-title-en="Fix Arabic subtitle files">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صلّح ملف الترجمة العربي</title>
+<meta name="description" content="أداة مجانية ترجّع النقاط وعلامات التعجب لمكانها في ملفات الترجمة العربية وتصلّح الترميز القديم والتأخير. Fixes punctuation, encoding and delay in Arabic, Persian and Hebrew subtitles.">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+#before { border-color: var(--bad); }
+#after { border-color: var(--accent); }
+/* Many players lay every line out left to right, whatever its language. */
+.player { background: var(--term); color: var(--term-ink); direction: ltr; unicode-bidi: normal; text-align: center; }
+/* Files with the punctuation typed first go wrong in the other players, those that do lay Arabic out right to left. */
+.player.aware { direction: rtl; }
+.player > div + div { margin-top: 14px; }
+.player time { display: block; font-size: 14px; line-height: 1.4; opacity: .75; }
+.player p { margin: 0; max-width: none; unicode-bidi: normal; }
+#rlm { flex: none; }
+#delay { width: 110px; direction: ltr; }
+#drop { border: 1px solid transparent; border-radius: 10px; }
+#report { min-height: 1.75em; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">ترجمة عربية، نقاطها وأقواسها في مكانها</span><span lang="en">Arabic subtitles with the punctuation in the right place</span></h1>
+<p class="lead"><span lang="ar">بعض المشغلات تعرض النقطة وعلامة التعجب في الجهة الغلط، والملفات القديمة تطلع رموز مو مفهومة. افتح ملف الترجمة هنا واحفظه مضبوط. يشتغل مع srt وvtt وass وssa، ومع الفارسي والعبري بعد.</span><span lang="en">Some players put the full stop and the exclamation mark on the wrong side, and old files show up as garbage. Open your subtitle file here and save a fixed copy. Works with srt, vtt, ass and ssa, and with Persian and Hebrew too.</span></p>
+
+<div id="drop">
+  <div class="row">
+    <label class="file"><input type="file" id="file" accept=".srt,.vtt,.ass,.ssa,.txt"><span lang="ar">اختر ملف الترجمة أو اسحبه هنا</span><span lang="en">Choose a subtitle file or drop it here</span></label>
+    <label><span lang="ar">أخّر الترجمة (بالثواني)</span><span lang="en">Delay the subtitles (seconds)</span> <input type="number" id="delay" step="0.1" value="0"></label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="rlm"><span><span lang="ar">مشغلي يعرض مربعات بعد التصليح (استخدم علامة ثانية)</span><span lang="en">My player shows boxes after the fix (use a different mark)</span></span></label>
+  </div>
+  <p id="report" aria-live="polite"></p>
+  <div class="pair">
+    <div><h3><span lang="ar">قبل</span><span lang="en">Before</span></h3><div class="out player" id="before"></div></div>
+    <div><h3><span lang="ar">بعد</span><span lang="en">After</span></h3><div class="out player" id="after"></div></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary" id="save"><span lang="ar">احفظ الملف المضبوط</span><span lang="en">Save the fixed file</span></button>
+    <span id="status" role="status"></span>
+  </div>
+</div>
+<div class="samples" style="margin-top:26px">
+  <button type="button" data-sample="0"><span lang="ar">مثال عادي</span><span lang="en">Ordinary example</span></button>
+  <button type="button" data-sample="1"><span lang="ar">مثال نقاطه مكتوبة في أول السطر</span><span lang="en">Example with full stops typed first</span></button>
+</div>
+<p><span lang="ar">إذا الكلام يطلع قبل الصوت، اكتب رقم موجب مثل <code>1.5</code>. إذا يتأخر عن الصوت، اكتب رقم سالب مثل <code>-1.5</code>.</span><span lang="en">If the text comes before the voice, type a positive number such as <code>1.5</code>. If it comes after the voice, type a negative one such as <code>-1.5</code>.</span></p>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد بدون أي تثبيت، ويحتاج Node فقط. رقم <code>--shift</code> بالملّي ثانية. في ويندوز شغّله من <code>cmd</code>، لأن PowerShell ممكن يغيّر ترميز الملف الناتج.</span><span lang="en">One file, nothing to install except Node. <code>--shift</code> is in milliseconds. On Windows run it from <code>cmd</code>, because PowerShell may change the encoding of the output file.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/subs/subs.js
+node subs.js movie.srt &gt; fixed.srt
+node subs.js movie.srt --shift 1500 &gt; fixed.srt</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">التصليح يصير بعلامات يونيكود مخفية حول كل سطر عربي. الكلام نفسه والسطور الإنجليزية ما تتغير.</span><span lang="en">The fix is a pair of invisible Unicode marks around each Arabic line. The words themselves and the English lines stay as they are.</span></li>
+  <li><span lang="ar">فيه استثناء واحد: إذا كان أغلب الترقيم في الملف مكتوب في أول السطر، نرجّعه لآخره ونقول لك كم سطر تغيّر.</span><span lang="en">There is one exception: if most of the punctuation in the file was typed at the start of the lines, we move it back to the end and tell you how many lines changed.</span></li>
+  <li><span lang="ar">إذا ظهرت مربعات في مشغلك، جرّب الخيار الثاني. بس السطر اللي فيه كلمة إنجليزية بين كلام عربي ممكن يبقى مقلوب معه.</span><span lang="en">If your player shows boxes, try the other option. With it, a line that has an English word between Arabic words can still come out in the wrong order.</span></li>
+  <li><span lang="ar">إذا كان جزء من السطر مائل أو ملوّن، مثل <code>&lt;i&gt;</code> في وسط الجملة، فبعض المشغلات ترتب كل جزء لوحده ويبقى السطر مقلوب. هذا يصير مع ffmpeg.</span><span lang="en">If only part of a line is italic or coloured, such as an <code>&lt;i&gt;</code> in the middle of a sentence, some players order each part on its own and the line stays scrambled. ffmpeg does this.</span></li>
+  <li><span lang="ar">نتعرف على الترميز القديم للعربي والعبري ولغات غرب أوروبا فقط. الملفات القديمة بالروسي أو اليوناني مثلاً ما تنقرأ صح.</span><span lang="en">Only the old Arabic, Hebrew and Western European encodings are recognised. Old Russian or Greek files, for example, won't be read correctly.</span></li>
+  <li><span lang="ar">يحتاج ملف ترجمة مستقل. ما يفتح الترجمة المدموجة داخل الفيديو، وما يصلّح الحروف المتقطعة، لأن سببها المشغل نفسه أو خطّه.</span><span lang="en">It needs a separate subtitle file. It can't open subtitles stored inside a video, and it can't fix disconnected letters, which come from the player or its font.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، وملفك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your file is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">المشكلة معروفة من سنين</span><span lang="en">A long-standing problem</span></h2>
+<p><span lang="ar">بلّغ عنها ناس كثير، منهم في <a href="https://forums.plex.tv/t/subtitle-arabic-big-problem-rtl-vs-ltr-display/599332">Plex</a> و<a href="https://forum.videolan.org/viewtopic.php?p=539446">VLC</a> و<a href="https://bugs.kde.org/show_bug.cgi?id=492042">Kdenlive</a>.</span><span lang="en">People have reported it for <a href="https://forums.plex.tv/t/subtitle-arabic-big-problem-rtl-vs-ltr-display/599332">Plex</a>, <a href="https://forum.videolan.org/viewtopic.php?p=539446">VLC</a> and <a href="https://bugs.kde.org/show_bug.cgi?id=492042">Kdenlive</a>, among others.</span></p>
+</main>
+
+<script src="../tools/ui.js"></script>
+<script src="subs.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const srt = (cues) => cues.map((c, i) => `${i + 1}\n00:00:0${i * 3 + 1},000 --> 00:00:0${i * 3 + 3},500\n${c}\n`).join('\n');
+  const SAMPLES = [
+    srt(['وصلنا أخيراً!\nالباب مفتوح.', '- وين المفتاح؟\n- تركته عند Sara أمس.', '<i>قالت لي: "انتظر هنا"...</i>']),
+    srt(['!وصلنا أخيراً\n.الباب مفتوح', '.ما أحد هنا\n...يمكن طلعوا', '.خلنا ننتظر شوي']),
+  ];
+  const ENCODINGS = { 'utf-8': 'UTF-8', 'utf-16le': 'UTF-16', 'utf-16be': 'UTF-16' };
+  let name, text, encoding, garbled;
+
+  function open(n, bytes) {
+    ({ text, encoding } = Subs.decode(bytes));
+    name = n;
+    // A player that doesn't know the old encoding reads it as Western European text.
+    garbled = /125[56]$/.test(encoding) ? new TextDecoder('windows-1252').decode(bytes) : text;
+    $('status').textContent = '';
+    render();
+  }
+  const seconds = () => Number($('delay').value) || 0;
+  const fixed = () => Subs.shift(Subs.fix(text, { marks: $('rlm').checked ? 'rlm' : 'rle' }), Math.round(seconds() * 1000));
+
+  function preview(box, cues) {
+    box.textContent = '';
+    for (const c of cues) {
+      const d = document.createElement('div'), t = document.createElement('time');
+      t.textContent = c.start; d.append(t);
+      for (const l of c.lines) { const p = document.createElement('p'); p.textContent = l; d.append(p); }
+      box.append(d);
+    }
+  }
+  function render() {
+    const { format, lines, moved } = Subs.report(text);
+    $('save').disabled = !format;
+    if (!format) {
+      preview($('before'), []); preview($('after'), []);
+      $('report').textContent = UI.t('ما لقينا ترجمة في هذا الملف. نقرأ srt وvtt وass وssa فقط.', 'No subtitles found in this file. Only srt, vtt, ass and ssa can be read.');
+      return;
+    }
+    const plain = Subs.cues(text), after = Subs.cues(fixed()), from = Math.max(0, plain.findIndex((c, i) => String(c.lines) !== String(after[i].lines)));
+    $('before').classList.toggle('aware', moved > 0);
+    preview($('before'), Subs.cues(garbled).slice(from, from + 5));
+    preview($('after'), after.slice(from, from + 5));
+    const say = [];
+    const enc = ENCODINGS[encoding] || encoding, n = '\u2066' + name + '\u2069';
+    if (lines) say.push(UI.t(`${n}: ضبطنا السطور العربية، وعددها ${lines}.`, `${n}: right-to-left lines set: ${lines}.`));
+    else say.push(UI.t(`${n}: ما فيه سطور عربية، فما غيّرنا أي سطر.`, `${n}: no right-to-left lines, so no line was changed.`));
+    if (moved) say.push(UI.t(`الترقيم كان مكتوب في أول السطر، وهذا يطلع غلط في المشغلات اللي تدعم العربي. رجّعناه لآخر السطر، وعدد السطور ${moved}.`, `Punctuation had been typed at the start of the lines, which looks wrong in players that do support Arabic. Lines where it was moved back to the end: ${moved}.`));
+    if (enc !== 'UTF-8') say.push(UI.t(`الملف بترميز ${enc}، وينحفظ UTF-8.`, `The file is in ${enc} and will be saved as UTF-8.`));
+    $('report').textContent = say.join(' ');
+  }
+
+  $('save').onclick = () => {
+    const kind = Subs.format(text), [, base, ext] = /^(.*?)(?:\.([^.]*))?$/.exec(name);
+    const right = kind === 'ass' && /^ssa$/i.test(ext) ? 'ssa' : kind;
+    const out = base + '.ar-fixed.' + right;
+    UI.save(out, Subs.toUtf8(fixed()));
+    UI.say('انحفظ باسم \u2066' + out + '\u2069', 'Saved as ' + out);
+  };
+  const sample = (i) => open('example.srt', Subs.toUtf8(SAMPLES[i]));
+  document.querySelectorAll('[data-sample]').forEach((b) => (b.onclick = () => sample(b.dataset.sample)));
+  UI.onFile($('file'), $('drop'), open);
+  $('delay').oninput = $('rlm').onchange = () => { $('status').textContent = ''; render(); };
+  UI.onLang(render);
+  sample(0);
+})();
+</script>
+</body>
+</html>
