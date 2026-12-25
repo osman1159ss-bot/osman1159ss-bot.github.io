@@ -14,7 +14,6 @@
   const strip = (s) => s.replace(CONTROLS, '');
 
   /* ---------------------------------------------------------------- which way does a line read? */
-  const count = (s, re) => (s.match(new RegExp(re.source, 'gu')) || []).length;
   // An Arabic sentence may well open with an English name ("React Native أفضل ..."), so the first letter alone is not enough.
   function direction(s) {
     const text = strip(s).replace(/(`+).*?\1/g, ' ').replace(/\bhttps?:\/\/\S+/g, ' ');
@@ -91,7 +90,7 @@
         else if (close === s.length - 1) { a += s[0]; b = e + b; s = s.slice(1, -1); changed = true; }
       }
       const o = Object.keys(PAIRS).find((k) => PAIRS[k] === e);
-      if (!changed && o && s.length > 1 && !(o === e ? s.slice(0, -1).includes(o) : count(s, { source: '\\' + o }) >= count(s, { source: '\\' + e }))) { b = e + b; s = s.slice(0, -1); changed = true; }
+      if (!changed && o && s.length > 1 && !(o === e ? s.slice(0, -1).includes(o) : s.split(o).length >= s.split(e).length)) { b = e + b; s = s.slice(0, -1); changed = true; }
     }
     return s ? a + open + s + PDI + b : a + b;
   }
