@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سطر: رتّب العربي مع الإنجليزي</title>
+<meta name="description" content="أداة مجانية ترتّب النص العربي المخلوط بالإنجليزي والكود في قتهب والمحادثات والتيرمنال. Fixes scrambled Arabic and English text.">
+<style>
+@font-face { font-family: 'Naskh'; src: url(../fonts/arabic.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Fira'; src: url(../fonts/sans-r.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fira'; src: url(../fonts/sans-b.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: #F4F2EC; --surface: #FFF; --line: #D8D3C7; --ink: #18223A; --muted: #5C6577; --accent: #1F7A8C; --accent-ink: #FFF; --mark: #D98E04; --bad: #B23A48;
+  --term: #0D1424; --term-ink: #E9EDF5;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #0D1424; --surface: #141D31; --line: #31406A; --ink: #E9EDF5; --muted: #A0AABF; --accent: #46B3C6; --accent-ink: #06222A; --mark: #F0AE3C; --bad: #E2707E; --term: #070B14; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.75 'Fira', 'Naskh', 'Noto Naskh Arabic', 'Segoe UI', sans-serif; }
+html[lang=ar] [lang=en], html[lang=en] [lang=ar] { display: none; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 72px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+.name { font-size: 26px; font-weight: 700; }
+h1 { font-size: clamp(30px, 5.4vw, 50px); line-height: 1.35; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 25px; line-height: 1.4; margin: 56px 0 10px; }
+p { margin: 0 0 14px; max-width: 66ch; }
+.lead { color: var(--muted); margin-bottom: 32px; }
+a { color: var(--accent); text-underline-offset: 4px; }
+code, pre, .cmd { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Naskh', monospace; }
+p code, li code { direction: ltr; unicode-bidi: isolate; font-size: .86em; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; padding: 4px 16px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; max-width: 100%; }
+.tabs button { border: 0; border-radius: 0; }
+.tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+textarea { width: 100%; min-height: 150px; resize: vertical; padding: 14px 16px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; unicode-bidi: plaintext; }
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 26px; }
+.samples button { font-size: 16px; padding: 2px 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pair > div { min-width: 0; }
+.pair h3 { font-size: 18px; margin: 0 0 6px; }
+.out { min-height: 120px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+.out > div { min-height: 1.75em; white-space: pre-wrap; }
+#before { border-color: var(--bad); }
+#after { border-color: var(--accent); }
+.iso { box-shadow: 0 2px 0 var(--mark); }
+.term .out { background: var(--term); color: var(--term-ink); font-family: ui-monospace, Menlo, Consolas, 'Naskh', monospace; font-size: 17px; direction: ltr; text-align: left; }
+.term .out > div { direction: ltr; unicode-bidi: bidi-override; }
+.term .out span { display: inline-block; white-space: pre; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+#status { color: var(--muted); font-size: 16px; }
+.cmd { direction: ltr; text-align: left; background: var(--term); color: var(--term-ink); padding: 14px 16px; border-radius: 10px; font-size: 15px; line-height: 1.7; overflow-x: auto; margin: 0 0 14px; }
+.drag { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 20px; border-radius: 8px; background: var(--mark); color: #18223A; font-weight: 600; text-decoration: none; cursor: grab; margin-bottom: 14px; }
+ul { padding-inline-start: 22px; margin: 0; max-width: 66ch; }
+li { margin-bottom: 10px; }
+@media (max-width: 680px) { .pair { grid-template-columns: 1fr; } .tabs { display: flex; } .tabs button { flex: 1; padding: 4px 8px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="name"><span lang="ar">سطر</span><span lang="en">Satr</span></span>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">اكتب عربي مع إنجليزي، ويوصل بترتيبه الصحيح</span><span lang="en">Mix Arabic and English, and have it arrive in order</span></h1>
+<p class="lead"><span lang="ar">لما تخلط العربي بالأوامر والكود، تنقلب الجملة وتضيع الأقواس وتنعكس التواريخ. الصق نصك هنا وانسخه مرتّب.</span><span lang="en">Mixing Arabic, Persian or Hebrew with commands and code scrambles the sentence, misplaces brackets and flips dates. Paste your text here and copy it back in order.</span></p>
+
+<div class="tabs" role="group" aria-label="mode">
+  <button type="button" data-mode="chat" aria-pressed="true"><span lang="ar">قتهب والمحادثات</span><span lang="en">GitHub and chats</span></button>
+  <button type="button" data-mode="term" aria-pressed="false"><span lang="ar">التيرمنال</span><span lang="en">Terminal</span></button>
+</div>
+
+<label for="in"><span lang="ar">نصك</span><span lang="en">Your text</span></label>
+<textarea id="in" dir="auto" spellcheck="false"></textarea>
+<div class="samples" id="samples"></div>
+
+<div class="pair" id="pair">
+  <div><h3><span lang="ar">قبل</span><span lang="en">Before</span></h3><div class="out" id="before"></div></div>
+  <div><h3><span lang="ar">بعد</span><span lang="en">After</span></h3><div class="out" id="after" aria-live="polite"></div></div>
+</div>
+<div class="actions">
+  <button type="button" class="primary" id="copy"><span lang="ar">انسخ النص المرتّب</span><span lang="en">Copy the fixed text</span></button>
+  <span id="status" role="status"></span>
+</div>
+
+<h2><span lang="ar">رتّب أي موقع بضغطة</span><span lang="en">Fix any website in one click</span></h2>
+<p><span lang="ar">اسحب هذا الزر إلى شريط المفضلة. إذا فتحت محادثة أو صفحة عربيها مقلوب، اضغطه. يرتّب الفقرات ويخلي الكود من اليسار، ويتابع الردود الجديدة وهي تنكتب. اضغطه مرة ثانية ويرجع كل شي مثل ما كان.</span><span lang="en">Drag this button to your bookmarks bar, then click it on any page with scrambled Arabic. It sets each paragraph's direction, keeps code left to right, and follows new replies as they stream in. Click again to undo.</span></p>
+<a class="drag" id="bookmarklet" href="#"><span lang="ar">رتّب العربي</span><span lang="en">Fix Arabic</span></a>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد بدون أي تثبيت، ويحتاج Node فقط. يوصل الحروف ويرتبها للتيرمنال اللي ما يدعم العربي.</span><span lang="en">One file, nothing to install except Node. It joins and orders the letters for terminals with no right-to-left support.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/rtl/bidi.js
+cat notes.md | node bidi.js terminal --width 80
+cat comment.md | node bidi.js isolate</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">الترتيب يصير بعلامات يونيكود مخفية. استخدمها في الكلام، ولا تلصقها داخل ملفات الكود. وعشان كذا الأداة ما تلمس أي كود بين <code>```</code>.</span><span lang="en">The fix uses invisible Unicode marks. They are for prose: don't paste them into source files. Fenced code blocks are left alone for that reason.</span></li>
+  <li><span lang="ar">إذا نسخ أحد أمر من نصك المرتّب، ممكن تنسخ معه علامة مخفية ويفشل الأمر. حط الأوامر المهمة في كتلة كود مستقلة.</span><span lang="en">Someone copying a command out of your fixed sentence may pick up an invisible mark, and the command can fail. Put commands meant for copying in their own code block.</span></li>
+  <li><span lang="ar">نص التيرمنال للعرض فقط، لأن حروفه مخزّنة بالمقلوب. لا تحفظه ولا ترسله.</span><span lang="en">Terminal output is for display only, because its letters are stored in reverse. Don't save it or send it.</span></li>
+  <li><span lang="ar">بعض المواقع تمنع أزرار المفضلة، فما يشتغل الزر عليها.</span><span lang="en">Some sites block bookmarklets, so the button won't work there.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، ونصك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your text is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">المشكلة معروفة من سنين</span><span lang="en">A long-standing problem</span></h2>
+<p><span lang="ar">بلّغ عنها ناس كثير، منهم في <a href="https://github.com/xtermjs/xterm.js/issues/701">xterm.js</a> و<a href="https://github.com/ghostty-org/ghostty/discussions/9774">Ghostty</a> و<a href="https://forum.cursor.com/t/arabic-english-mixed-text-is-visually-reordered-incorrectly-in-cursor-chat-rtl-ltr-issue/152615">Cursor</a>.</span><span lang="en">People have reported it for <a href="https://github.com/xtermjs/xterm.js/issues/701">xterm.js</a>, <a href="https://github.com/ghostty-org/ghostty/discussions/9774">Ghostty</a> and <a href="https://forum.cursor.com/t/arabic-english-mixed-text-is-visually-reordered-incorrectly-in-cursor-chat-rtl-ltr-issue/152615">Cursor</a>, among others.</span></p>
+</main>
+
+<script src="bidi.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const SAMPLES = [
+    ['React Native', 'React Native أفضل من Flutter (في رأيي)!\nلغة C++ أسرع من C#، والموعد بتاريخ 2026-12-25.'],
+    ['npm', 'npm install --save-dev typescript هو الأمر المطلوب.\nبعدها افتح ملف .env (ولا ترفعه على Git).'],
+    ['فارسی', 'Python 3.12 نسخهٔ جدید است و pip install numpy را اجرا کنید!'],
+    ['עברית', 'Docker Compose הוא כלי נוח (גרסה v2.0+)!'],
+  ];
+  let mode = 'chat', result = '';
+
+  const line = (parent, dir) => { const d = document.createElement('div'); if (dir) d.dir = dir; parent.append(d); return d; };
+
+  function render() {
+    const text = $('in').value, before = $('before'), after = $('after');
+    before.textContent = after.textContent = '';
+    $('pair').classList.toggle('term', mode === 'term');
+    if (mode === 'chat') {
+      result = Bidi.isolate(text);
+      // Both sides use GitHub's own rule: a paragraph's direction comes from its first letter.
+      for (const l of text.split('\n')) line(before, 'auto').textContent = l;
+      for (const l of result.split('\n')) {
+        const d = line(after, 'auto');
+        for (const part of l.split(/([\u2066\u2067][^\u2069]*\u2069)/)) {
+          if (!/^[\u2066\u2067]/.test(part)) { d.append(part); continue; }
+          const s = document.createElement('span'); s.className = 'iso'; s.textContent = part.slice(1, -1);
+          d.append(part[0], s, '\u2069');
+        }
+      }
+    } else {
+      result = Bidi.terminal(text);
+      // A terminal with no bidi support puts one letter per cell, left to right, each in its isolated form.
+      for (const l of text.split('\n')) {
+        const d = line(before);
+        for (const w of l.split(/(\s+)/)) for (const c of w.match(/\P{M}\p{M}*/gu) || []) { const s = document.createElement('span'); s.textContent = c; d.append(s); }
+      }
+      for (const l of result.split('\n')) line(after).textContent = l;
+    }
+    $('status').textContent = '';
+  }
+
+  function say(ar, en) { $('status').textContent = document.documentElement.lang === 'ar' ? ar : en; }
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(result); say('تم النسخ. الصقه وين ما تبي.', 'Copied. Paste it anywhere.'); }
+    catch (e) { say('المتصفح منع النسخ. حدّد نص «بعد» وانسخه بيدك.', 'The browser blocked copying. Select the "After" text and copy it by hand.'); }
+  };
+  $('in').oninput = render;
+  document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  for (const [name, text] of SAMPLES) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = name;
+    b.onclick = () => { $('in').value = text; render(); };
+    $('samples').append(b);
+  }
+
+  const setLang = (l) => {
+    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.title = l === 'ar' ? 'سطر: رتّب العربي مع الإنجليزي' : 'Satr: put mixed Arabic and English in order';
+    $('status').textContent = '';
+  };
+  $('lang').onclick = () => setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
+
+  /* Runs on other people's pages: only adds one attribute and one <style>, and removes both when clicked again. */
+  function fixPage() {
+    const KEY = '__satr', ATTR = 'data-satr';
+    if (window[KEY]) return window[KEY]();
+    const BLOCKS = 'p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,dt,dd,summary,figcaption';
+    const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/, LTR = /[A-Za-z\u00C0-\u024F]/;
+    const style = document.createElement('style');
+    style.textContent = '[' + ATTR + '=rtl]{direction:rtl!important;text-align:right!important}[' + ATTR + '=ltr]{direction:ltr!important;text-align:left!important}'
+      + '[' + ATTR + '] :is(code,kbd,samp,.katex,math),pre{direction:ltr!important;unicode-bidi:isolate!important}pre{text-align:left!important}'
+      + 'textarea,[contenteditable=true]{unicode-bidi:plaintext!important}';
+    document.head.append(style);
+    const prose = (el) => {
+      let s = '';
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const p = w.currentNode.parentElement; if (p && !p.closest('code,pre,kbd,samp,.katex,math,script,style')) s += w.currentNode.data + ' '; }
+      return s;
+    };
+    const mark = (el) => {
+      if (el.closest('pre,code,[contenteditable=true]')) return;
+      const s = prose(el), words = s.split(/\s+/), r = words.filter((x) => RTL.test(x)).length, l = words.filter((x) => LTR.test(x) && !RTL.test(x)).length;
+      if (!r) { if (el.hasAttribute(ATTR)) el.removeAttribute(ATTR); return; }
+      const first = [...s].find((c) => RTL.test(c) || LTR.test(c));
+      const dir = RTL.test(first) || r / (r + l) >= 0.3 ? 'rtl' : 'ltr';
+      if (el.getAttribute(ATTR) !== dir) el.setAttribute(ATTR, dir);
+      if (el.tagName === 'LI' && el.parentElement && el === el.parentElement.firstElementChild) el.parentElement.setAttribute(ATTR, dir);
+    };
+    document.querySelectorAll(BLOCKS).forEach(mark);
+    const queue = new Set();
+    const observer = new MutationObserver((list) => {
+      if (!queue.size) setTimeout(() => { const q = [...queue]; queue.clear(); q.forEach((el) => { if (el.isConnected) mark(el); }); }, 80);
+      for (const m of list) {
+        const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        const b = el && el.closest(BLOCKS);
+        queue.add(b || document.documentElement);
+        for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(BLOCKS)) queue.add(n); n.querySelectorAll(BLOCKS).forEach((x) => queue.add(x)); }
+      }
+      queue.delete(document.documentElement);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    window[KEY] = () => { observer.disconnect(); style.remove(); document.querySelectorAll('[' + ATTR + ']').forEach((el) => el.removeAttribute(ATTR)); delete window[KEY]; };
+  }
+  const link = $('bookmarklet');
+  link.href = 'javascript:' + encodeURIComponent('(' + fixPage.toString().replace(/\n\s*/g, '\n') + ')()');
+  link.onclick = (e) => { e.preventDefault(); say('', ''); alert(document.documentElement.lang === 'ar' ? 'لا تضغطه هنا. اسحبه إلى شريط المفضلة، ثم اضغطه في الموقع اللي تبي ترتّبه.' : 'Don\'t click it here. Drag it to your bookmarks bar, then click it on the site you want to fix.'); };
+
+  $('in').value = SAMPLES[0][1];
+  if (/[?&]lang=en\b/.test(location.search)) setLang('en');
+  render();
+})();
+</script>
+</body>
+</html>
