@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="معادلات الذكاء الاصطناعي في قتهب وObsidian" data-title-en="AI chat formulas in GitHub and Obsidian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معادلات الذكاء الاصطناعي في قتهب وObsidian</title>
+<meta name="description" content="أداة مجانية تحوّل علامات LaTeX في ردود الذكاء الاصطناعي عشان تطلع المعادلات في قتهب وObsidian. Converts LaTeX delimiters for GitHub and Obsidian.">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+#in { min-height: 300px; }
+#out { white-space: pre-wrap; unicode-bidi: plaintext; min-height: 300px; }
+#view { overflow-x: auto; }
+#view .katex { direction: ltr; unicode-bidi: isolate; }
+.pair label { font-size: 18px; }
+.lead code, .tabs bdi { white-space: nowrap; }
+#view .katex-display { margin: 10px 0; }
+.katex-error { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="../tools/"><span lang="ar">كل الأدوات</span><span lang="en">All tools</span></a>
+  <button id="lang" type="button"><span lang="ar">English</span><span lang="en">عربي</span></button>
+</header>
+
+<h1><span lang="ar">انسخ رد فيه معادلات، والصقه وتطلع المعادلات مرسومة</span><span lang="en">Copy an answer with formulas, paste it, and see formulas instead of raw LaTeX</span></h1>
+<p class="lead"><span lang="ar">الذكاء الاصطناعي يكتب المعادلات غالباً بين <code>\( \)</code> و<code>\[ \]</code>، وقتهب وObsidian يستخدمون <code>$</code> و<code>$$</code>. عشان كذا تطلع لك رموز بدل المعادلة. الصق الرد هنا واختر وين بتحطه.</span><span lang="en">AI chats often write formulas between <code>\( \)</code> and <code>\[ \]</code>, while GitHub and Obsidian use <code>$</code> and <code>$$</code>, so you get raw symbols instead of a formula. Paste the answer here and choose where it is going.</span></p>
+
+<div class="tabs" role="group" aria-label="target">
+  <button type="button" data-target="github" aria-pressed="true"><span lang="ar">قتهب</span><span lang="en">GitHub</span></button>
+  <button type="button" data-target="obsidian" aria-pressed="false">Obsidian</button>
+  <button type="button" data-target="latex" aria-pressed="false"><span lang="ar">رجّعها <bdi dir="ltr">\( \)</bdi></span><span lang="en">Back to <bdi>\( \)</bdi></span></button>
+</div>
+
+<div class="pair">
+  <div><label for="in"><span lang="ar">الرد اللي نسخته</span><span lang="en">The answer you copied</span></label><textarea id="in" dir="auto" spellcheck="false"></textarea></div>
+  <div><h3><span lang="ar">بعد التحويل</span><span lang="en">Converted</span></h3><div class="out" id="out" dir="auto"></div></div>
+</div>
+<div class="actions">
+  <button type="button" class="primary" id="copy"><span lang="ar">انسخ النص المحوّل</span><span lang="en">Copy the converted text</span></button>
+  <span id="status" role="status"></span>
+</div>
+<p id="info" class="lead" style="margin: 12px 0 24px"></p>
+<h3><span lang="ar">معاينة المعادلات</span><span lang="en">Formula preview</span></h3>
+<div class="out" id="view"></div>
+
+<h2><span lang="ar">من سطر الأوامر</span><span lang="en">On the command line</span></h2>
+<p><span lang="ar">ملف واحد بدون أي تثبيت، ويحتاج Node فقط. اكتب <code>github</code> أو <code>obsidian</code> أو <code>latex</code>.</span><span lang="en">One file, nothing to install except Node. The target is <code>github</code>, <code>obsidian</code> or <code>latex</code>.</span></p>
+<pre class="cmd">curl -O https://osman1159ss-bot.github.io/math/mathfix.js
+node mathfix.js github answer.md > fixed.md</pre>
+
+<h2><span lang="ar">قبل ما تستخدمه</span><span lang="en">Before you use it</span></h2>
+<ul>
+  <li><span lang="ar">خيار قتهب مبني على شرح قتهب الرسمي، وما جرّبناه على قتهب نفسه ولا داخل برنامج Obsidian. والمعاينة هنا ترسمها مكتبة KaTeX، وقتهب يستخدم MathJax، فممكن يختلف أمر نادر بينهم. شوف النتيجة هناك قبل ما تعتمدها.</span><span lang="en">The GitHub option follows GitHub's documentation and has not been tested on GitHub itself, nor in the Obsidian app. The preview here is drawn by KaTeX and GitHub uses MathJax, so a rare command may differ. Check the result there before you rely on it.</span></li>
+  <li><span lang="ar">الكود ما ينلمس، ولا الأسعار مثل <code>$5</code>. لكن إذا صار السعر جنب معادلة وممكن يختلط معها، نحميه: <code>\$5</code> في Obsidian، و<code>&lt;span&gt;$&lt;/span&gt;5</code> في قتهب، ويطلع لك <code>$5</code> عادي.</span><span lang="en">Code is left alone, and so are prices like <code>$5</code>. When a price could get mixed up with a formula next to it, it is protected: <code>\$5</code> for Obsidian, <code>&lt;span&gt;$&lt;/span&gt;5</code> for GitHub. Both show as a normal <code>$5</code>.</span></li>
+  <li><span lang="ar">إذا ضاعت الشرطات في النسخ وصار السطر <code>[ \frac{a}{b} ]</code>، نصلحه إذا كان لوحده وفيه أوامر LaTeX. أما <code>( x^2 )</code> وسط الكلام فنتركه، لأن ما نقدر نفرّقه عن قوس عادي.</span><span lang="en">If copying lost the backslashes and left <code>[ \frac{a}{b} ]</code>, it is repaired when it stands on its own line and has LaTeX commands in it. <code>( x^2 )</code> inside a sentence is left as it is, because it can't be told apart from ordinary brackets.</span></li>
+  <li><span lang="ar">المعادلة الناقصة قوس تبقى مثل ما هي. وكذلك كلمة عادية مثل <code>\(optional\)</code> ما فيها أي رمز رياضي.</span><span lang="en">A formula with a missing bracket stays as it is. So does a plain word such as <code>\(optional\)</code> with no math symbol in it.</span></li>
+  <li><span lang="ar">داخل الجداول نبدّل <code>|</code> في المعادلة بـ <code>\vert</code>، لأن الخط يقسم الخلية.</span><span lang="en">Inside tables, <code>|</code> in a formula becomes <code>\vert</code>, because a bar would split the cell.</span></li>
+  <li><span lang="ar">كل شي يشتغل داخل متصفحك، ونصك ما ينرسل لأي مكان.</span><span lang="en">Everything runs in your browser. Your text is not sent anywhere.</span></li>
+</ul>
+
+<h2><span lang="ar">ناس كثير واجهوها</span><span lang="en">Many people have run into this</span></h2>
+<p><span lang="ar">بلّغوا عن مشاكل عرض المعادلات في <a href="https://forum.cursor.com/t/regression-chat-no-longer-renders-inline-latex/165555">Cursor</a> و<a href="https://forum.obsidian.md/t/provide-and-latex-syntax/685">Obsidian</a> و<a href="https://github.com/orgs/community/discussions/36915">قتهب</a>. وهذا <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions">شرح قتهب لكتابة المعادلات</a>.</span><span lang="en">People have reported formulas not showing in <a href="https://forum.cursor.com/t/regression-chat-no-longer-renders-inline-latex/165555">Cursor</a>, <a href="https://forum.obsidian.md/t/provide-and-latex-syntax/685">Obsidian</a> and <a href="https://github.com/orgs/community/discussions/36915">GitHub</a>. This is <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions">GitHub's guide to writing math</a>.</span></p>
+</main>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../tools/ui.js"></script>
+<script src="mathfix.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let target = 'github', result = { text: '' };
+  const el = (parent, tag, dir) => { const e = document.createElement(tag); if (dir) e.dir = dir; parent.append(e); return e; };
+
+  function preview(text) {
+    const view = $('view');
+    view.textContent = '';
+    let line = null;
+    const parts = MathFix.parts(text);
+    for (const [n, p] of parts.entries()) {
+      if (p.display) { katex.render(p.tex, el(view, 'div', 'ltr'), { displayMode: true, throwOnError: false, strict: false }); line = null; continue; }
+      if (p.tex !== undefined) { katex.render(p.tex, el(line || (line = el(view, 'div', 'auto')), 'span'), { throwOnError: false, strict: false }); continue; }
+      let t = p.text; // blank lines next to a display formula would only add to its own spacing
+      if (parts[n - 1] && parts[n - 1].display) t = t.replace(/^\s+/, '');
+      if (parts[n + 1] && parts[n + 1].display) t = t.trimEnd();
+      if (t) t.split('\n').forEach((t, k) => { if (k || !line) line = el(view, 'div', 'auto'); line.append(t); });
+    }
+  }
+  function info() {
+    const n = result.inline + result.display + result.repaired, r = result.repaired;
+    $('info').textContent = !$('in').value.trim() ? '' : !n ? UI.t('ما فيه شي يحتاج تحويل.', 'Nothing needed converting.')
+      : UI.t('المعادلات اللي تحوّلت: ' + n + '.', 'Formulas converted: ' + n + '.')
+        + (r ? UI.t(' منها ' + r + ' كانت شرطاتها ضايعة، راجعها.', ' ' + r + ' of them had lost their backslashes, so check them.') : '');
+  }
+  function render() {
+    result = MathFix.report($('in').value, target);
+    $('out').textContent = '';
+    // Each formula is isolated on screen only, so that its dollar signs stay on both sides of it in an Arabic line.
+    result.text.split(/(\$`[^`\n]+`\$|\$[^\s$](?:[^$\n]*[^\s$])?\$|\\\([^\n]*?\\\))/).forEach((t, k) => {
+      if (k % 2) el($('out'), 'bdi', 'ltr').textContent = t; else $('out').append(t);
+    });
+    preview(result.text);
+    $('status').textContent = '';
+    info();
+  }
+  $('copy').onclick = () => UI.copy(result.text);
+  $('in').oninput = render;
+  UI.onLang(info);
+  document.querySelectorAll('[data-target]').forEach((b) => (b.onclick = () => {
+    target = b.dataset.target;
+    document.querySelectorAll('[data-target]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  $('in').value = [
+    'لحل المعادلة \\(ax^2 + bx + c = 0\\) بشرط \\(a \\neq 0\\) نستخدم القانون العام:', '',
+    '\\[', 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', '\\]', '',
+    'ومجموع الأعداد من 1 إلى \\(n\\) هو:', '',
+    '\\[ \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} \\]', '',
+    'الكتاب سعره $20.'].join('\n');
+  render();
+})();
+</script>
+</body>
+</html>
