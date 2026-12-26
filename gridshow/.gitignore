@@ -1,0 +1,5 @@
+dist/
+/gridshow
+/gridshow.exe
+/web/*.wasm
+/web/wasm_exec.js

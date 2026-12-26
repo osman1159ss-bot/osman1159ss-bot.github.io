@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gridshow playground</title>
+<meta name="claude:search" content="A theatre for the GitHub contribution graph. Pick one of the shows, or let it play with a word you type, a graph you paint or your own year, then save it as an animated SVG or put it on your profile.">
+<meta name="description" content="Your GitHub contribution graph puts on a different show every day. Try all of them here, with your name on the graph.">
+<meta property="og:title" content="gridshow: your contribution graph puts on a different show every day">
+<meta property="og:description" content="Try every show in the browser, with your own name on the graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a10);--ink:light-dark(#1c1118,#f8eef2);--quiet:light-dark(#64505a,#bda8b2);--line:light-dark(#e6d9df,#3a2430);--velvet:#8f1031;--deep:#5c0820;--lit:#c22a4e;--go:light-dark(#1a7f37,#39d353);--card:light-dark(#fff,#1f1119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+
+/* the house */
+.house{background:linear-gradient(#3b0616,#22030d);color:#fff;padding-block:18px 36px}
+.house nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(18px,3vw,34px)}
+.house nav b{font:400 24px Limelight,Georgia,serif}
+.house nav a{min-height:44px;display:inline-flex;align-items:center}
+.house h1{max-width:20ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.top p{margin:0;max-width:44ch;color:#f3d3dc}
+.arch{position:relative;background:#0d1117;border:solid #d9a441;border-width:6px 6px 0;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:820/236}
+.arch.light{background:#fff}
+.arch img{position:absolute;left:0;top:4%;width:100%;display:block}
+.arch::before{content:"";position:absolute;inset:0 0 auto;height:6%;z-index:3;background:radial-gradient(circle at 50% 0,var(--lit) 0 60%,var(--deep) 62% 72%,transparent 74%) 0 0/5% 100%}
+.cur{position:absolute;inset-block:0;width:51%;z-index:2;background:repeating-linear-gradient(90deg,var(--deep) 0,var(--velvet) 2.2%,var(--lit) 3.6%,var(--velvet) 5.4%,var(--deep) 7%);transition:translate .75s cubic-bezier(.6,.05,.3,1)}
+.cur.l{left:0}.cur.r{right:0}
+.open .cur.l{translate:-97%}.open .cur.r{translate:97%}
+.wait{position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;font-weight:600;text-shadow:0 1px 6px #0009}
+.open .wait{display:none}
+.boards{height:18px;background:linear-gradient(#a9743a,#6d441c);border-radius:0 0 10px 10px}
+.play{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.play .now{flex:1 1 260px;line-height:1.3}
+.play .now b{font:400 26px Limelight,Georgia,serif;display:block}
+.play .now span{color:#f3d3dc}
+.btn{min-height:44px;padding:9px 18px;border-radius:9px;border:1px solid transparent;background:#fff;color:#22030d;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;border-color:#ffffff66;color:#fff}
+.btn:hover{filter:brightness(.93)}.btn.ghost:hover{background:#ffffff1c;filter:none}
+.dots{display:flex;gap:4px}
+.dots button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:9px}
+.dots i{width:26px;height:26px;border-radius:7px;border:2px solid #fff3;display:block}
+.dots [aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 3px #ffffff40}
+
+/* whose graph */
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px clamp(24px,5vw,72px);align-items:start}
+.who p{margin:12px 0 0;color:var(--quiet);max-width:46ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.tabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row input{flex:1 1 200px;min-height:48px;padding:8px 14px;border-radius:9px;border:1px solid var(--quiet);background:var(--card);font-size:18px}
+.row .btn,.steps .btn{background:var(--ink);color:var(--bg)}
+.row .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.pane small{display:block;margin-top:10px;color:var(--quiet);font-size:14px}
+.pane [role=alert]{color:light-dark(#b3122f,#ff8fa3);font-weight:600;margin-top:10px}
+#paint{width:100%;aspect-ratio:53/7;display:block;touch-action:none;cursor:crosshair;margin-bottom:14px}
+.ink button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.ink i{width:28px;height:28px;border-radius:7px;display:block}
+.ink [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+
+/* the programme */
+.bill{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px 18px;margin-top:26px}
+.bill button{border:0;background:none;text-align:start;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;border-radius:10px}
+.bill canvas{width:100%;aspect-ratio:820/200;display:block;border-radius:9px;background:#0d1117;border:1px solid var(--line)}
+.bill b{font:400 21px/1.2 Limelight,Georgia,serif;display:block;margin:10px 0 3px}
+.bill span{color:var(--quiet);font-size:15px;line-height:1.4;display:block}
+.bill button:hover canvas{outline:3px solid var(--lit)}
+.bill [aria-current=true] canvas{outline:3px solid var(--go)}
+
+/* at home */
+.home{background:var(--deep);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:26px}
+.steps h3{font-size:19px;margin:0 0 8px;font-weight:800}
+.steps p{margin:0 0 12px;color:#f6dbe2}
+.steps .btn{background:#fff;color:#22030d}
+.steps input{min-height:44px;border-radius:9px;border:1px solid #fff8;background:#0003;color:#fff;padding:6px 12px;width:100%;max-width:300px;margin-bottom:16px}
+.steps input::placeholder{color:#f6dbe2b0}
+pre{background:#1b030b;border-radius:10px;padding:16px;margin:12px 0 0;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+footer{font-size:15px;color:var(--quiet)}
+@media(max-width:760px){.who,.steps{grid-template-columns:minmax(0,1fr)}.arch{border-width:4px 4px 0}}
+@media(prefers-reduced-motion:reduce){.cur{transition:none}}
+</style>
+</head>
+<body>
+<header class="band house"><div class="in">
+  <nav><b>gridshow</b><a href="https://github.com/osman1159ss-bot/gridshow">Source on GitHub</a></nav>
+  <div class="top">
+    <h1>Your contribution graph puts on a different show every day</h1>
+    <p>Every square is an actor and every show is a simulation of its own. Pick one, or put your name on the graph.</p>
+  </div>
+  <div class="arch" id="arch">
+    <img id="screen" alt="">
+    <div class="cur l"></div><div class="cur r"></div>
+    <div class="wait" id="wait" role="status">The actors are on their way…</div>
+  </div>
+  <div class="boards"></div>
+  <div class="play">
+    <div class="now" aria-live="polite"><b id="title">&nbsp;</b><span id="about">&nbsp;</span></div>
+    <button class="btn" id="next" type="button">Next show</button>
+    <button class="btn ghost" id="light" type="button" aria-pressed="false">Light page</button>
+    <a class="btn ghost" id="save" download="gridshow.svg">Save SVG</a>
+    <div class="dots" id="themes" role="group" aria-label="Colors"></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="whose"><div class="in who">
+  <div>
+    <h2>Who is on stage?</h2>
+    <p>The show follows the graph: busy weeks become towers, engines and choirs. Give it another one and everything changes.</p>
+  </div>
+  <div>
+    <div class="tabs" role="tablist" aria-label="Where the graph comes from">
+      <button role="tab" id="t-word" aria-controls="p-word" type="button">A word</button>
+      <button role="tab" id="t-paint" aria-controls="p-paint" type="button">Paint it</button>
+      <button role="tab" id="t-user" aria-controls="p-user" type="button">My GitHub year</button>
+      <button role="tab" id="t-demo" aria-controls="p-demo" type="button">A made-up year</button>
+    </div>
+    <form class="pane" id="p-word" role="tabpanel" aria-labelledby="t-word">
+      <div class="row"><input id="word" maxlength="9" value="HELLO" aria-label="A word of up to 9 letters" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Put it on the graph</button></div>
+      <div role="alert"></div>
+      <small>Up to 9 letters, numbers and signs like ! ? # &amp; + : &lt; &gt;</small>
+    </form>
+    <div class="pane" id="p-paint" role="tabpanel" aria-labelledby="t-paint" hidden>
+      <canvas id="paint" aria-label="A graph to paint on with the mouse or a finger"></canvas>
+      <div class="row ink" id="ink" role="group" aria-label="Brush"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="use" type="button">Play this</button><button class="btn ghost" id="clear" type="button">Clear</button></div>
+    </div>
+    <form class="pane" id="p-user" role="tabpanel" aria-labelledby="t-user" hidden>
+      <div class="row"><input id="user" maxlength="39" placeholder="GitHub user name" aria-label="GitHub user name" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Bring it on stage</button></div>
+      <div role="alert"></div>
+      <small>A browser is not allowed to read the graph from github.com, so this asks github-contributions-api.jogruber.de, a public service by somebody else. It gets the name you type. The program and the action below ask GitHub directly.</small>
+    </form>
+    <div class="pane" id="p-demo" role="tabpanel" aria-labelledby="t-demo" hidden>
+      <div class="row"><button class="btn" id="another" type="button">Another year</button></div>
+      <small>Weekdays, holidays, sprints and quiet weeks, all invented.</small>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>On the programme</h2>
+  <div class="bill" id="bill"></div>
+</div></section>
+
+<section class="band home" id="home"><div class="in">
+  <h2>Put it on your profile</h2>
+  <div class="steps">
+    <div>
+      <h3>1. A workflow that makes a new show each morning</h3>
+      <p>Save this as <b>.github/workflows/gridshow.yml</b> in the repository that has the same name as you, then start it once under Actions.</p>
+      <button class="btn" type="button" data-copy="yml">Copy the workflow</button>
+      <pre tabindex="0" id="yml"></pre>
+    </div>
+    <div>
+      <h3>2. The picture in your README</h3>
+      <p>It follows the page: light by day, dark by night. New shows arrive by themselves.</p>
+      <input id="me" placeholder="Your GitHub user name" aria-label="Your GitHub user name for the text below" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div><button class="btn" type="button" data-copy="md">Copy the README part</button></div>
+      <pre tabindex="0" id="md"></pre>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="in">Free and open source under the MIT license. Nothing you type or paint here leaves your browser, except a user name you look up. Not made by GitHub.</div></footer>
+
+<script src="wasm_exec.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem('gridshow.' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('gridshow.' + k, v) } catch {} } };
+const swatch = { github: '#26a641', ocean: '#2b8cd4', sunset: '#e2603f', candy: '#d151a4', autumn: '#d98a2b', violet: '#8069e8', mono: '#949da7' };
+const greens = [['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'], ['#2b1c24', '#0e4429', '#006d32', '#26a641', '#39d353']];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const state = { Show: '', Theme: store.get('theme') || 'github', Dark: store.get('light') !== '1', Seed: 1, Year: null };
+let shows = [], url = '', turn = 0;
+
+const ask = (name, input) => {
+  const v = JSON.parse(gridshow[name](JSON.stringify(input)));
+  if (v.error) throw new Error(v.error);
+  return v;
+};
+const later = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+
+async function play() {
+  const me = ++turn, s = shows.find(x => x.Name === state.Show);
+  $('arch').classList.remove('open');
+  $('title').textContent = s.Title;
+  $('about').textContent = s.About;
+  for (const b of $('bill').children) b.setAttribute('aria-current', b.dataset.show === s.Name);
+  await later(700);
+  if (me !== turn) return;
+  const { svg } = ask('svg', state);
+  const old = url;
+  url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const img = $('screen');
+  img.alt = `${s.Title}. ${s.About}`;
+  img.src = url;
+  $('save').href = url;
+  $('save').download = `gridshow-${s.Name}.svg`;
+  $('arch').classList.toggle('light', !state.Dark);
+  try { await img.decode() } catch {}
+  if (old) URL.revokeObjectURL(old);
+  if (me === turn) $('arch').classList.add('open');
+}
+
+let drawing = 0;
+async function posters() { // stills of every show, one after the other so that the page stays quick
+  const me = ++drawing, zoom = 0.6;
+  for (const b of [...$('bill').children]) {
+    if (me !== drawing) return;
+    const px = gridshow.still(JSON.stringify({ ...state, Show: b.dataset.show, Zoom: zoom }));
+    if (px) {
+      const w = 820 * zoom, c = b.firstChild;
+      c.width = w; c.height = 200 * zoom;
+      c.getContext('2d').putImageData(new ImageData(px, w), 0, 0);
+    }
+    await new Promise(r => setTimeout(r));
+  }
+}
+
+function setYear(y) { state.Year = y; state.Seed = 1 + Math.floor(Math.random() * 1e6); play(); posters() }
+
+/* tabs */
+const tabs = ['word', 'paint', 'user', 'demo'];
+function tab(name, focus) {
+  for (const t of tabs) {
+    const on = t === name;
+    $('t-' + t).setAttribute('aria-selected', on);
+    $('t-' + t).tabIndex = on ? 0 : -1;
+    $('p-' + t).hidden = !on;
+  }
+  if (focus) $('t-' + name).focus();
+  if (name === 'paint') board();
+}
+tabs.forEach((t, i) => {
+  $('t-' + t).onclick = () => { tab(t); if (t === 'demo' && ready) another() };
+  $('t-' + t).onkeydown = e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); tab(tabs[(i + d + tabs.length) % tabs.length], true) }
+  };
+});
+const alertIn = (pane, text) => { $(pane).querySelector('[role=alert]').textContent = text };
+
+$('p-word').onsubmit = e => {
+  e.preventDefault();
+  if (!ready) return;
+  try { setYear(ask('word', { Word: $('word').value })); alertIn('p-word', ''); up() } catch (err) { alertIn('p-word', `That does not fit: ${err.message}.`) }
+};
+function another() { setYear(ask('demo', { Seed: 1 + Math.floor(Math.random() * 1e6) })) }
+$('another').onclick = () => { if (ready) { another(); up() } };
+
+$('p-user').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('user').value.trim().replace(/^@/, '');
+  if (!ready || !name) return;
+  if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(name)) return alertIn('p-user', 'That cannot be a GitHub user name.');
+  alertIn('p-user', '');
+  const b = $('p-user').querySelector('button');
+  b.disabled = true; b.textContent = 'Asking…';
+  try {
+    const r = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(name)}?y=last`);
+    if (r.status === 404) throw new Error(`There is no GitHub user called ${name}.`);
+    if (!r.ok) throw new Error(`The service answered ${r.status}. Try again in a minute.`);
+    const days = (await r.json()).contributions.map(d => ({ date: d.date, count: d.count, level: d.level }));
+    setYear({ user: name, days });
+    $('me').value = name; snippets(); up();
+  } catch (err) {
+    alertIn('p-user', err instanceof TypeError ? 'The service cannot be reached right now. A word or a painted graph work without it.' : err.message);
+  } finally { b.disabled = false; b.textContent = 'Bring it on stage' }
+};
+const up = () => $('arch').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+
+/* painting */
+let brush = 4, levels = [];
+try { levels = JSON.parse(store.get('paint')) || [] } catch {}
+if (levels.length !== 371) { // a heart to start with
+  levels = Array(371).fill(0);
+  [' ## ## ', '#######', '#######', ' ##### ', '  ###  ', '   #   '].forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') levels[(x + 23) * 7 + y] = 4 - (x + y) % 3 % 2 }));
+}
+const dark = () => getComputedStyle(document.body).colorScheme === 'dark' || (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
+function board() {
+  const c = $('paint'), w = c.clientWidth, k = devicePixelRatio || 1;
+  if (!w) return;
+  c.width = w * k; c.height = w * k * 7 / 53;
+  const g = c.getContext('2d'), p = c.width / 53;
+  levels.forEach((l, i) => { g.fillStyle = greens[+dark()][l]; g.beginPath(); g.roundRect((Math.floor(i / 7) + .1) * p, (i % 7 + .1) * p, p * .8, p * .8, p * .15); g.fill() });
+}
+let last = null;
+function stroke(e) {
+  const b = $('paint').getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 53, y = (e.clientY - b.top) / b.height * 7;
+  const from = last || [x, y], n = Math.ceil(Math.max(Math.abs(x - from[0]), Math.abs(y - from[1])) * 2) || 1;
+  for (let i = 0; i <= n; i++) {
+    const cx = Math.floor(from[0] + (x - from[0]) * i / n), cy = Math.floor(from[1] + (y - from[1]) * i / n);
+    if (cx >= 0 && cx < 53 && cy >= 0 && cy < 7) levels[cx * 7 + cy] = brush;
+  }
+  last = [x, y];
+  board();
+}
+$('paint').onpointerdown = e => { $('paint').setPointerCapture(e.pointerId); last = null; stroke(e) };
+$('paint').onpointermove = e => { if (e.buttons) stroke(e) };
+$('paint').onpointerup = () => store.set('paint', JSON.stringify(levels));
+$('ink').innerHTML = [4, 3, 2, 1, 0].map(l => `<button type="button" data-l="${l}" aria-label="${l ? 'Level ' + l : 'Eraser'}" aria-pressed="${l === 4}"><i style="background:light-dark(${greens[0][l]},${greens[1][l]})"></i></button>`).join('');
+$('ink').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  brush = +b.dataset.l;
+  for (const x of $('ink').children) x.setAttribute('aria-pressed', x === b);
+};
+$('clear').onclick = () => { levels.fill(0); store.set('paint', JSON.stringify(levels)); board() };
+$('use').onclick = () => {
+  if (!ready) return;
+  const y = ask('demo', { Seed: 1 }); // for its days
+  y.user = 'painted'; y.made = true;
+  y.days.forEach((d, i) => { d.level = d.count = levels[i] || 0 });
+  setYear(y); up();
+};
+const paintSize = new ResizeObserver(board);
+paintSize.observe($('paint'));
+
+/* what to copy */
+function snippets() {
+  const name = $('me').value.trim().replace(/^@/, '').replace(/[^\w-]/g, '') || 'YOU';
+  const raw = `https://raw.githubusercontent.com/${name}/${name}/gridshow/gridshow`;
+  $('yml').textContent = `name: gridshow
+on:
+  schedule: [{ cron: "17 4 * * *" }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: osman1159ss-bot/gridshow@v0
+`;
+  $('md').textContent = `<a href="https://github.com/osman1159ss-bot/gridshow">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="${raw}-dark.svg">
+    <img alt="My contribution graph puts on a different show every day"
+      src="${raw}.svg" width="100%">
+  </picture>
+</a>
+`;
+}
+$('me').oninput = snippets;
+snippets();
+for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () => {
+  const text = b.textContent;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied' }
+  catch { getSelection().selectAllChildren($(b.dataset.copy)); b.textContent = 'Selected, now press Ctrl+C' }
+  setTimeout(() => { b.textContent = text }, 1800);
+};
+
+/* the controls below the stage */
+$('themes').innerHTML = Object.keys(swatch).map(t => `<button type="button" data-t="${t}" aria-label="${t}" title="${t}" aria-pressed="${t === state.Theme}"><i style="background:${swatch[t]}"></i></button>`).join('');
+$('themes').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || !ready) return;
+  state.Theme = b.dataset.t; store.set('theme', state.Theme);
+  for (const x of $('themes').children) x.setAttribute('aria-pressed', x === b);
+  play(); posters();
+};
+const lamp = () => { $('light').setAttribute('aria-pressed', !state.Dark); $('light').textContent = state.Dark ? 'Light page' : 'Dark page' };
+$('light').onclick = () => { if (!ready) return; state.Dark = !state.Dark; store.set('light', state.Dark ? '0' : '1'); lamp(); play(); posters() };
+lamp();
+$('next').onclick = () => { if (!ready) return; state.Show = shows[(shows.findIndex(s => s.Name === state.Show) + 1) % shows.length].Name; play() };
+$('bill').onclick = e => { const b = e.target.closest('button'); if (b) { state.Show = b.dataset.show; play(); up() } };
+
+tab('word');
+let ready = false;
+(async () => {
+  const go = new Go();
+  const res = await fetch('gridshow.wasm');
+  if (!res.ok) throw new Error(res.status);
+  const reader = res.body.getReader(), chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); size += value.length;
+    $('wait').textContent = `The actors are on their way… ${(size / 1048576).toFixed(1)} MB`;
+  }
+  const { instance } = await WebAssembly.instantiate(await new Blob(chunks).arrayBuffer(), go.importObject);
+  go.run(instance);
+  const about = JSON.parse(gridshow.about);
+  shows = about.shows;
+  $('bill').replaceChildren(...shows.map(s => {
+    const b = document.createElement('button'), t = document.createElement('b'), p = document.createElement('span');
+    b.type = 'button'; b.dataset.show = s.Name; t.textContent = s.Title; p.textContent = s.About;
+    b.append(document.createElement('canvas'), t, p);
+    return b;
+  }));
+  const wish = new URLSearchParams(location.search);
+  state.Show = shows.some(s => s.Name === wish.get('show')) ? wish.get('show') : about.today;
+  $('wait').textContent = '';
+  ready = true;
+  let year;
+  if (wish.get('word')) try { year = ask('word', { Word: wish.get('word') }); $('word').value = wish.get('word') } catch {}
+  setYear(year || ask('demo', { Seed: 3 }));
+})().catch(() => { $('wait').textContent = 'The show could not be loaded. Please reload the page.' });
+}
+</script>
+</body>
+</html>

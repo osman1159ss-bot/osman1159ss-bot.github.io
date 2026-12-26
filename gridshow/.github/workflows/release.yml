@@ -1,0 +1,41 @@
+name: Release
+on:
+  push: { tags: ["v*.*.*"] }
+permissions: { contents: read }
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: ./build.sh "${GITHUB_REF_NAME#v}"
+      - run: ./dist/gridshow-linux-amd64 --version
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+  try:
+    name: try the action
+    needs: release
+    strategy:
+      matrix: { os: [ubuntu-24.04, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with: { version: "${{ github.ref_name }}", branch: "" }
+      - run: test -s gridshow.svg && test -s gridshow-dark.svg
+        shell: bash
+  major:
+    name: move the v0 tag that people use
+    needs: try
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          major=${GITHUB_REF_NAME%%.*}
+          git tag -f "$major" && git push -f origin "refs/tags/$major"

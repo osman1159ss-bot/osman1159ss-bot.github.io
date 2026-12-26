@@ -1,0 +1,55 @@
+name: gridshow
+description: Your contribution graph puts on a different show every day. A new animated SVG for your profile each morning.
+branding: { icon: film, color: green }
+inputs:
+  user:
+    description: Whose graph it is. Default is the owner of the repository.
+    default: ${{ github.repository_owner }}
+  show:
+    description: Always this show instead of a new one each day. "gridshow list" has the names.
+    default: today
+  theme:
+    description: github, ocean, sunset, candy, autumn, violet or mono.
+    default: github
+  output:
+    description: Files to write, one on each line. A name with "dark" in it is drawn for dark pages.
+    default: |
+      gridshow.svg
+      gridshow-dark.svg
+  branch:
+    description: The branch to put the files on. It must be new or made by this action. Empty means that they are only written to the workspace.
+    default: gridshow
+  version:
+    description: Version of gridshow, such as 0.1.0. The latest one has the newest shows.
+    default: latest
+  token:
+    description: Reads the graph and writes the branch. The default is enough.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env: { VERSION: "${{ inputs.version }}", GRIDSHOW_BIN: "${{ runner.temp }}/gridshow-bin" }
+      run: '"$GITHUB_ACTION_PATH/install.sh" "$VERSION"'
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        TOKEN: ${{ inputs.token }}
+        WHO: ${{ inputs.user }}
+        SHOW: ${{ inputs.show }}
+        THEME: ${{ inputs.theme }}
+        OUTPUT: ${{ inputs.output }}
+        BRANCH: ${{ inputs.branch }}
+      run: |
+        out=${GITHUB_WORKSPACE:-.}
+        [ -z "$BRANCH" ] || out=$(mktemp -d)
+        args=(--show "$SHOW" --theme "$THEME")
+        while IFS= read -r f; do
+          f=$(echo "$f" | tr -d '\r' | sed 's/^ *//; s/ *$//')
+          [ -z "$f" ] && continue
+          case /$f/ in */../* | //*) echo "::error::output has to be inside of the repository: $f"; exit 1 ;; esac
+          mkdir -p "$(dirname "$out/$f")"
+          args+=(--output "$out/$f")
+        done <<< "$OUTPUT"
+        "$RUNNER_TEMP/gridshow-bin/gridshow" "$WHO" "${args[@]}"
+        [ -z "$BRANCH" ] || "$GITHUB_ACTION_PATH/publish.sh" "$out" "$BRANCH"

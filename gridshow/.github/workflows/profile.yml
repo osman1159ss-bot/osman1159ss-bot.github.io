@@ -1,0 +1,12 @@
+# The pictures at the top of the README: this project uses itself.
+name: Today's show
+on:
+  schedule: [{ cron: "23 4 * * *" }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./

@@ -1,0 +1,8 @@
+name: Something is wrong
+description: The action fails, a picture looks broken, or a show stops.
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "With the log of the action, or a screenshot." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Which show and which browser or system }

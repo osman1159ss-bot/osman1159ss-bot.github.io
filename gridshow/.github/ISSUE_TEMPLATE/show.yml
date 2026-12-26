@@ -1,0 +1,14 @@
+name: An idea for a show
+description: What should the contribution graph do next?
+title: "Show: "
+labels: [show idea]
+body:
+  - type: textarea
+    attributes: { label: What happens, description: "The beginning, the surprise, and how every square gets home." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: How the graph matters, description: "What is different for a busy week, or a long streak?" }
+  - type: checkboxes
+    attributes:
+      label: Code
+      options: [{ label: I want to write it myself }]
