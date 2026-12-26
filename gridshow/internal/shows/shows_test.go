@@ -40,11 +40,15 @@ var percent = regexp.MustCompile(`(?:([\d.]+)%|(to))[,{]`)
 
 func TestEveryShow(t *testing.T) {
 	light, _ := stage.FindTheme("github", false)
+	seeds := uint64(4)
+	if testing.Short() {
+		seeds = 1
+	}
 	for who, c := range years() {
 		for _, sh := range All {
 			t.Run(sh.Name+"/"+who, func(t *testing.T) {
 				t.Parallel()
-				for seed := uint64(0); seed < 4; seed++ {
+				for seed := uint64(0); seed < seeds; seed++ {
 					s := Perform(sh, c, seed, sh.Title, Caption(c))
 					if s.Dur < 5 || s.Dur > 36 {
 						t.Errorf("seed %d takes %.1f s", seed, s.Dur)
